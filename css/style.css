@@ -649,9 +649,6 @@ ul { margin: 0; padding: 0; list-style: none; }
 .work-box:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--red) 70%, transparent); }
 .work-box-media { position: relative; aspect-ratio: 6 / 5; background-size: cover; background-position: center; overflow: hidden; }
 .work-box-media .confetti-bit { z-index: 1; }
-.work-box-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.5s ease, transform 0.35s ease; }
-.work-box-video.is-playing { opacity: 1; }
-.work-box:hover .work-box-video { transform: scale(1.04); }
 .work-box-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .work-box-title { font-size: clamp(1rem, 1.35vw, 1.25rem); font-weight: 600; }
 .work-box-arrow { color: var(--red); font-size: 1.4rem; line-height: 1; transition: transform 0.2s ease; }

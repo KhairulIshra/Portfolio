@@ -1273,19 +1273,3 @@ if (showreelVideo && showreelPlay) {
   });
 })();
 
-/* ---------- "What I Do" boxes: short silent clips that play while the box is on screen.
-   The still image stays underneath as the poster; the clip only downloads when first seen. ---------- */
-(function setupWorkBoxClips() {
-  const vids = Array.from(document.querySelectorAll('.work-box-video[data-src]'));
-  if (!vids.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const play = (v) => {
-    if (!v.src) { v.src = v.dataset.src; v.load(); }
-    const p = v.play(); if (p && p.catch) p.catch(() => {});
-  };
-  vids.forEach((v) => v.addEventListener('playing', () => v.classList.add('is-playing')));
-  if (!('IntersectionObserver' in window)) { vids.forEach(play); return; }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) play(e.target); else e.target.pause(); });
-  }, { threshold: 0.25 });
-  vids.forEach((v) => io.observe(v));
-})();
