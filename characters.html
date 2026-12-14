@@ -24,6 +24,13 @@
   .label { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
   h1 { font-size: clamp(2.6rem, 6vw, 5.2rem); font-weight: 600; letter-spacing: -.03em; line-height: 1; margin: 0 0 16px; text-wrap: balance; }
   .dot { color: var(--red); }
+  /* Page title: Nira, Sara, Dian and Arvion glide through the letters on an endless loop. The strip
+     is sized in em (1.4em tall, so one cycle of the four faces is 13.44em wide) so the loop moves
+     exactly one cycle and never jumps. A faint light edge keeps the letter shapes readable. */
+  .film-title { font-weight: 800; color: transparent; background: url('assets/characters/title-strip.jpg?v=1') 0 45% / auto 1.4em repeat; -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 1px rgba(255,255,255,.5)) drop-shadow(0 6px 24px rgba(0,0,0,.6)); animation: filmTitle 6s linear infinite; }
+  .film-title .dot { -webkit-text-fill-color: var(--red); }
+  @keyframes filmTitle { to { background-position: -13.44em 45%; } }
+  @media (prefers-reduced-motion: reduce) { .film-title { animation: none; } }
   .sub { color: var(--muted); font-size: 1.05rem; max-width: 60ch; margin: 0; line-height: 1.6; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; padding-bottom: 96px; }
   @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, 1fr); } }
@@ -104,7 +111,7 @@
   <main class="wrap">
     <header class="page">
       <p class="label">Projects</p>
-      <h1>3D Character Modelling<span class="dot">.</span></h1>
+      <h1 class="film-title">3D Character Modelling<span class="dot">.</span></h1>
       <p class="sub">Select a character to see its renders, sculpts, poses and process videos.</p>
     </header>
     <section class="grid" id="charGrid" aria-label="Characters"></section>
