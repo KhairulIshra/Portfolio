@@ -33,24 +33,25 @@ const revealTargets = document.querySelectorAll('.section, .recent-work, .cta-ba
 revealTargets.forEach((el) => el.classList.add('reveal'));
 document.querySelectorAll(STAGGER_ITEM_SELECTOR).forEach((el) => el.classList.add('reveal-item'));
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        entry.target.querySelectorAll(STAGGER_ITEM_SELECTOR).forEach((item, i) => {
-          item.style.transitionDelay = `${i * STAGGER_STEP_S}s`;
-          item.classList.add('is-visible');
-        });
-        // Only ever fires once per section — unobserving here is what guarantees the stagger
-        // doesn't re-trigger on a later scroll back past the same section.
-        observer.unobserve(entry.target);
-      }
-    });
-  },
-  { threshold: 0.1 }
-);
-revealTargets.forEach((el) => observer.observe(el));
+function onReveal(entries, obs) {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('is-visible');
+      entry.target.querySelectorAll(STAGGER_ITEM_SELECTOR).forEach((item, i) => {
+        item.style.transitionDelay = `${i * STAGGER_STEP_S}s`;
+        item.classList.add('is-visible');
+      });
+      // Only ever fires once per section — unobserving here is what guarantees the stagger
+      // doesn't re-trigger on a later scroll back past the same section.
+      obs.unobserve(entry.target);
+    }
+  });
+}
+const observer = new IntersectionObserver(onReveal, { threshold: 0.1 });
+// The services section is several screens tall (pinned cube scroll), so 10% of it is far too
+// late: its cube starts dropping in as soon as its top edge appears, so reveal it right away.
+const tallObserver = new IntersectionObserver(onReveal, { threshold: 0, rootMargin: '0px 0px -5% 0px' });
+revealTargets.forEach((el) => (el.id === 'services' ? tallObserver : observer).observe(el));
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -774,14 +775,15 @@ function setupServicesScroll() {
     if (!serviceCube) return state;
     const size = serviceCube.offsetWidth || 260;
     const half = size / 2;
-    const yaw = groupYaw(progress);
+    const yaw = groupYaw(progress) - introSpin;
+    const tumble = introTumble;
     faceEls.forEach((el, i) => {
       const face = FACES[i];
       const f = state.featured === i ? state.amount : 0;
       const burstDist = half + state.burst * size * 0.45;
       const spin = prefersReducedMotion ? 0 : state.burst * (i % 2 ? 18 : -18);
       const faceYaw = lerp(yaw + face.yaw, state.targetYaw ?? 0, f);
-      const tilt = lerp(TILT, 0, f);
+      const tilt = lerp(TILT + tumble, 0, f);
       const pitch = lerp(face.pitch, 0, f);
       const dist = lerp(burstDist, size * 1.5, f);
       el.style.transform = `rotateX(${tilt}deg) rotateY(${faceYaw}deg) rotateX(${pitch}deg) translateZ(${dist}px) rotateZ(${lerp(spin, 0, f)}deg) scale(${lerp(1, 1.25, f)})`;
@@ -801,12 +803,78 @@ function setupServicesScroll() {
     });
   }
 
+  // Intro: as the section scrolls in, a small cube drops in from the top edge, follows a looping
+  // "string" path while it spins and tumbles, and lands at full size dead center. Points are
+  // offsets from the stage center as fractions of the stage width/height.
   const cubeViewport = containerEl.querySelector('.cube-viewport');
+  const INTRO_PATH = [
+    [0.286, -0.56], [0.287, -0.375], [0.263, -0.304], [0.2, -0.272], [0.16, -0.286],
+    [0.121, -0.326], [0.136, -0.38], [0.162, -0.31], [0.144, -0.228], [0.073, -0.21],
+    [-0.028, -0.223], [-0.034, -0.174], [0, 0],
+  ];
+  const INTRO_SPIN = 900; // extra yaw (deg) unwound on the way down
+  const INTRO_TUMBLE = 360; // extra forward roll (deg) unwound on the way down
+  let introSpin = 0, introTumble = 0;
+  const catmull = (p0, p1, p2, p3, t) => {
+    const t2 = t * t, t3 = t2 * t;
+    return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+  };
+  let introSamples = null, introKey = '';
+  // Sample the smooth path through the points once per stage size, with cumulative lengths so
+  // the cube moves at an even speed along it (the points are not evenly spaced).
+  function introPathSamples(w, h) {
+    const key = `${w}x${h}`;
+    if (introKey === key) return introSamples;
+    const pts = INTRO_PATH.map(([x, y]) => [x * w, y * h]);
+    const P = (i) => pts[Math.min(pts.length - 1, Math.max(0, i))];
+    const out = [];
+    let len = 0, prev = null;
+    for (let i = 0; i < pts.length - 1; i++) {
+      for (let k = 0; k < 24; k++) {
+        const t = k / 24;
+        const x = catmull(P(i - 1)[0], P(i)[0], P(i + 1)[0], P(i + 2)[0], t);
+        const y = catmull(P(i - 1)[1], P(i)[1], P(i + 1)[1], P(i + 2)[1], t);
+        if (prev) len += Math.hypot(x - prev[0], y - prev[1]);
+        out.push({ x, y, len }); prev = [x, y];
+      }
+    }
+    const last = pts[pts.length - 1];
+    len += Math.hypot(last[0] - prev[0], last[1] - prev[1]);
+    out.push({ x: last[0], y: last[1], len });
+    introSamples = out; introKey = key;
+    return out;
+  }
+  function pointAlong(samples, t) {
+    const target = t * samples[samples.length - 1].len;
+    let lo = 0, hi = samples.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (samples[mid].len < target) lo = mid + 1; else hi = mid; }
+    const b = samples[lo], a = samples[Math.max(0, lo - 1)];
+    const seg = b.len - a.len;
+    const f = seg > 0 ? (target - a.len) / seg : 0;
+    return [lerp(a.x, b.x, f), lerp(a.y, b.y, f)];
+  }
+  const INTRO_FROM = 0.85; // the drop starts when the section's top edge is 85% down the screen, lands as it pins
   function applyIntro(rect) {
-    const entry = Math.min(1, Math.max(0, 1 - rect.top / window.innerHeight));
-    const s = prefersReducedMotion ? 1 : smoothstep(entry);
-    if (cubeViewport) cubeViewport.style.transform = `scale(${s})`;
-    return s;
+    if (prefersReducedMotion) {
+      const entry = Math.min(1, Math.max(0, 1 - rect.top / window.innerHeight));
+      introSpin = 0; introTumble = 0;
+      if (cubeViewport) { cubeViewport.style.transform = `scale(${smoothstep(entry)})`; cubeViewport.style.opacity = ''; }
+      return smoothstep(entry);
+    }
+    const entry = Math.min(1, Math.max(0, (INTRO_FROM - rect.top / window.innerHeight) / INTRO_FROM));
+    const t = smoothstep(entry);
+    const left = 1 - t;
+    introSpin = left * INTRO_SPIN;
+    introTumble = left * left * INTRO_TUMBLE;
+    if (cubeViewport) {
+      const w = cubeViewport.clientWidth || window.innerWidth;
+      const h = cubeViewport.clientHeight || window.innerHeight;
+      const [x, y] = pointAlong(introPathSamples(w, h), t);
+      const s = 0.16 + 0.84 * smoothstep((t - 0.45) / 0.55); // stays small through the loop, grows into place
+      cubeViewport.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
+      cubeViewport.style.opacity = String(Math.min(1, entry / 0.06));
+    }
+    return t;
   }
 
   // Service titles as a list on the left: all of them slide in while the cube is whole; when a
@@ -918,9 +986,10 @@ function setupServicesScroll() {
     const scrollable = rect.height - window.innerHeight;
     let progress = scrollable > 0 ? -rect.top / scrollable : 0;
     progress = Math.min(1, Math.max(0, progress));
+    const intro = applyIntro(rect); // first: it sets the intro spin that applyCube adds on
     const state = applyCube(progress);
     applyPanels(state);
-    applyList(state, applyIntro(rect));
+    applyList(state, intro);
   }
 
   let scrollTicking = false;
