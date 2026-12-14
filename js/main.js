@@ -803,56 +803,46 @@ function setupServicesScroll() {
     });
   }
 
-  // Intro: as the section scrolls in, a small cube drops in from the top edge, follows a looping
-  // "string" path while it spins and tumbles, and lands at full size dead center. Points are
-  // offsets from the stage center as fractions of the stage width/height.
+  // Intro: as the section scrolls in, the cube drops in from the top-right edge and bounces
+  // like a ball (each hop lower than the last, real gravity arcs, a little squash on every
+  // impact) while drifting left at a steady speed and rolling with its travel, then comes to
+  // rest at full size dead center. Driven by scroll, so it plays backwards on the way up.
   const cubeViewport = containerEl.querySelector('.cube-viewport');
-  const INTRO_PATH = [
-    [0.286, -0.56], [0.287, -0.375], [0.263, -0.304], [0.2, -0.272], [0.16, -0.286],
-    [0.121, -0.326], [0.136, -0.38], [0.162, -0.31], [0.144, -0.228], [0.073, -0.21],
-    [-0.028, -0.223], [-0.034, -0.174], [0, 0],
-  ];
-  const INTRO_SPIN = 900; // extra yaw (deg) unwound on the way down
-  const INTRO_TUMBLE = 360; // extra forward roll (deg) unwound on the way down
-  let introSpin = 0, introTumble = 0;
-  const catmull = (p0, p1, p2, p3, t) => {
-    const t2 = t * t, t3 = t2 * t;
-    return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
-  };
-  let introSamples = null, introKey = '';
-  // Sample the smooth path through the points once per stage size, with cumulative lengths so
-  // the cube moves at an even speed along it (the points are not evenly spaced).
-  function introPathSamples(w, h) {
-    const key = `${w}x${h}`;
-    if (introKey === key) return introSamples;
-    const pts = INTRO_PATH.map(([x, y]) => [x * w, y * h]);
-    const P = (i) => pts[Math.min(pts.length - 1, Math.max(0, i))];
-    const out = [];
-    let len = 0, prev = null;
-    for (let i = 0; i < pts.length - 1; i++) {
-      for (let k = 0; k < 24; k++) {
-        const t = k / 24;
-        const x = catmull(P(i - 1)[0], P(i)[0], P(i + 1)[0], P(i + 2)[0], t);
-        const y = catmull(P(i - 1)[1], P(i)[1], P(i + 1)[1], P(i + 2)[1], t);
-        if (prev) len += Math.hypot(x - prev[0], y - prev[1]);
-        out.push({ x, y, len }); prev = [x, y];
-      }
+  const DROP_X = 0.3;          // start offset right of center, as a fraction of the stage width
+  const DROP_Y = 0.62;         // start height above the resting point, as a fraction of the stage height
+  const BOUNCE_KEEP = 0.38;    // each hop reaches this fraction of the previous height
+  const BOUNCES = 4;
+  const START_SCALE = 0.62;    // size while falling, growing to full size as it settles
+  // Segment timeline in "physics time": the first fall from rest, then BOUNCES hops. Time for a
+  // fall from height H goes with sqrt(H), so a hop of height H takes 2*sqrt(H).
+  const bounceSegs = [];
+  {
+    let t = 0;
+    bounceSegs.push({ start: t, dur: 1, peak: 1, fall: true }); t += 1;
+    for (let i = 1; i <= BOUNCES; i++) {
+      const hgt = Math.pow(BOUNCE_KEEP, i);
+      bounceSegs.push({ start: t, dur: 2 * Math.sqrt(hgt), peak: hgt }); t += 2 * Math.sqrt(hgt);
     }
-    const last = pts[pts.length - 1];
-    len += Math.hypot(last[0] - prev[0], last[1] - prev[1]);
-    out.push({ x: last[0], y: last[1], len });
-    introSamples = out; introKey = key;
-    return out;
+    bounceSegs.forEach((sg) => { sg.start /= t; sg.dur /= t; });
   }
-  function pointAlong(samples, t) {
-    const target = t * samples[samples.length - 1].len;
-    let lo = 0, hi = samples.length - 1;
-    while (lo < hi) { const mid = (lo + hi) >> 1; if (samples[mid].len < target) lo = mid + 1; else hi = mid; }
-    const b = samples[lo], a = samples[Math.max(0, lo - 1)];
-    const seg = b.len - a.len;
-    const f = seg > 0 ? (target - a.len) / seg : 0;
-    return [lerp(a.x, b.x, f), lerp(a.y, b.y, f)];
+  // Height above the resting point (fraction of the drop height) at time u in [0, 1].
+  function bounceHeight(u) {
+    const sg = bounceSegs.find((x) => u <= x.start + x.dur) || bounceSegs[bounceSegs.length - 1];
+    const k = Math.min(1, Math.max(0, (u - sg.start) / sg.dur));
+    if (sg.fall) return 1 - k * k;            // dropped from rest
+    return sg.peak * (1 - Math.pow(2 * k - 1, 2)); // up and back down
   }
+  // Squash on each impact (not on the final rest), strongest for the hardest landings.
+  function impactSquash(u) {
+    let sq = 0;
+    for (let i = 1; i < bounceSegs.length; i++) {
+      const hit = bounceSegs[i].start;
+      const d = Math.abs(u - hit) / 0.03;
+      if (d < 1) sq = Math.max(sq, 0.2 * Math.sqrt(bounceSegs[i - 1].peak) * (1 - d * d));
+    }
+    return sq;
+  }
+  let introSpin = 0, introTumble = 0;
   const INTRO_FROM = 0.85; // the drop starts when the section's top edge is 85% down the screen, lands as it pins
   function applyIntro(rect) {
     if (prefersReducedMotion) {
@@ -861,20 +851,23 @@ function setupServicesScroll() {
       if (cubeViewport) { cubeViewport.style.transform = `scale(${smoothstep(entry)})`; cubeViewport.style.opacity = ''; }
       return smoothstep(entry);
     }
-    const entry = Math.min(1, Math.max(0, (INTRO_FROM - rect.top / window.innerHeight) / INTRO_FROM));
-    const t = smoothstep(entry);
-    const left = 1 - t;
-    introSpin = left * INTRO_SPIN;
-    introTumble = left * left * INTRO_TUMBLE;
+    const u = Math.min(1, Math.max(0, (INTRO_FROM - rect.top / window.innerHeight) / INTRO_FROM));
+    introSpin = (1 - u) * 160;  // a gentle turn so the 3D sides show while it bounces
+    introTumble = 0;
     if (cubeViewport) {
       const w = cubeViewport.clientWidth || window.innerWidth;
       const h = cubeViewport.clientHeight || window.innerHeight;
-      const [x, y] = pointAlong(introPathSamples(w, h), t);
-      const s = 0.16 + 0.84 * smoothstep((t - 0.45) / 0.55); // stays small through the loop, grows into place
-      cubeViewport.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(3)})`;
-      cubeViewport.style.opacity = String(Math.min(1, entry / 0.06));
+      const size = (serviceCube && serviceCube.offsetWidth) || 260;
+      const s = START_SCALE + (1 - START_SCALE) * smoothstep((u - 0.55) / 0.45);
+      const x = DROP_X * w * (1 - u);                 // steady sideways drift, like a thrown ball
+      let y = -DROP_Y * h * bounceHeight(u);
+      const sq = impactSquash(u);
+      y += (sq * size * s) / 2;                       // keep the squashed cube sitting on the ground
+      const roll = (x / ((size * s) / 2)) * (180 / Math.PI); // rolls with the distance still to travel
+      cubeViewport.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(s * (1 + sq * 0.6)).toFixed(3)}, ${(s * (1 - sq)).toFixed(3)}) rotate(${roll.toFixed(1)}deg)`;
+      cubeViewport.style.opacity = String(Math.min(1, u / 0.03));
     }
-    return t;
+    return u;
   }
 
   // Service titles as a list on the left: all of them slide in while the cube is whole; when a
