@@ -56,35 +56,41 @@ revealTargets.forEach((el) => (el.id === 'services' ? tallObserver : observer).o
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+// Performance: scroll effects must not read layout (getBoundingClientRect etc.) on every scroll
+// frame. Once another effect has changed styles in the same frame, every such read forces the
+// browser to redo the whole page layout on the spot. Instead each effect measures where its
+// elements sit on the page once, and again only when the page layout actually changes (resize,
+// images or fonts loading, an accordion opening...), then works from window.scrollY alone.
+const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+const layoutListeners = [];
+const onLayoutChange = (fn) => layoutListeners.push(fn);
+let layoutRaf = 0;
+function remeasureLayout() {
+  layoutRaf = 0;
+  layoutListeners.forEach((fn) => fn());
+}
+const scheduleRemeasure = () => { if (!layoutRaf) layoutRaf = requestAnimationFrame(remeasureLayout); };
+if ('ResizeObserver' in window) new ResizeObserver(scheduleRemeasure).observe(document.body);
+window.addEventListener('resize', scheduleRemeasure, { passive: true });
+window.addEventListener('load', scheduleRemeasure);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleRemeasure);
+
 // Custom cursor — replaces the OS arrow and changes shape/label depending on what's under it.
 // Position is set directly (no lag) so it reads as the actual cursor, not a trailing effect.
 const customCursor = document.getElementById('customCursor');
-const ccLabel = customCursor ? customCursor.querySelector('.cc-label') : null;
 if (customCursor && hasFinePointer) {
+  let cx = 0, cy = 0, cursorRaf = 0;
   window.addEventListener('mousemove', (e) => {
-    customCursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-  });
+    cx = e.clientX; cy = e.clientY;
+    if (!cursorRaf) cursorRaf = requestAnimationFrame(() => { cursorRaf = 0; customCursor.style.transform = `translate(${cx}px, ${cy}px)`; });
+  }, { passive: true });
   window.addEventListener('mousedown', () => customCursor.classList.add('is-pressed'));
   window.addEventListener('mouseup', () => customCursor.classList.remove('is-pressed'));
 
-  function setCursorLabel(text) {
-    if (ccLabel) ccLabel.textContent = text;
-    customCursor.classList.add('is-hover');
-    if (text) customCursor.classList.add('has-label'); else customCursor.classList.remove('has-label');
-  }
-  function clearCursorLabel() {
-    customCursor.classList.remove('is-hover', 'has-label');
-  }
-
-  // Plain interactive elements — ring grows, no label
-  document.querySelectorAll('a, button, input, select, textarea').forEach((el) => {
-    el.addEventListener('mouseenter', () => setCursorLabel(''));
-    el.addEventListener('mouseleave', clearCursorLabel);
-  });
-  // Elements that carry their own cursor label — set via data-cursor on the element
-  document.querySelectorAll('[data-cursor]').forEach((el) => {
-    el.addEventListener('mouseenter', () => setCursorLabel(el.dataset.cursor));
-    el.addEventListener('mouseleave', clearCursorLabel);
+  // Interactive elements: the ring grows (no text labels)
+  document.querySelectorAll('a, button, input, select, textarea, .work-card, .reel-card').forEach((el) => {
+    el.addEventListener('mouseenter', () => customCursor.classList.add('is-hover'));
+    el.addEventListener('mouseleave', () => customCursor.classList.remove('is-hover'));
   });
 }
 
@@ -197,17 +203,22 @@ if (cursorGlow && !prefersReducedMotion && window.matchMedia('(hover: hover)').m
   let targetY = window.innerHeight / 2;
   let x = targetX;
   let y = targetY;
+  let glowRaf = 0;
+  // Runs only while the glow is still catching up with the pointer, then stops (it used to repaint
+  // a large blended layer every frame forever, even with the mouse still).
+  function animateGlow() {
+    x += (targetX - x) * 0.12;
+    y += (targetY - y) * 0.12;
+    if (Math.abs(targetX - x) < 0.5 && Math.abs(targetY - y) < 0.5) { x = targetX; y = targetY; glowRaf = 0; }
+    else glowRaf = requestAnimationFrame(animateGlow);
+    cursorGlow.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+  }
   window.addEventListener('mousemove', (e) => {
     targetX = e.clientX;
     targetY = e.clientY;
     cursorGlow.classList.add('is-active');
-  });
-  (function animateGlow() {
-    x += (targetX - x) * 0.12;
-    y += (targetY - y) * 0.12;
-    cursorGlow.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    requestAnimationFrame(animateGlow);
-  })();
+    if (!glowRaf) glowRaf = requestAnimationFrame(animateGlow);
+  }, { passive: true });
 }
 
 // Stats strip — odometer-style digit roll. Each digit of the target number gets its own
@@ -510,7 +521,17 @@ function setupHeroCharLoop() {
     });
   }
 
+  // Performance: the loop only runs while the hero is on screen (each wave resizes the letter
+  // columns, which makes the browser redo layout). Off screen it waits, and picks up again on return.
+  let heroVisible = true, waiting = false;
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => {
+      heroVisible = e.isIntersecting;
+      if (heroVisible && waiting) { waiting = false; setTimeout(cycle, HOLD); }
+    }).observe(row);
+  }
   function cycle() {
+    if (!heroVisible) { waiting = true; return; }
     setRow(1); // wave: row0 -> row1 ("Ishra")
     setTimeout(() => {
       setRow(2); // wave: row1 -> row2 ("Khairul", = row0)
@@ -637,8 +658,9 @@ function setupScrollCharReveal(selectors) {
     // from the PREVIOUS group would force a synchronous layout recalc on every single group this
     // frame (classic layout-thrashing). Batching all reads first, then all writes, means at most
     // one forced layout for the whole update instead of up to ~10.
-    const progresses = groups.map(({ el }) => {
-      const rect = el.getBoundingClientRect();
+    const sy = window.scrollY;
+    const progresses = groups.map((grp) => {
+      const rect = { top: grp.top - sy }; // cached page position, no layout read per frame
       // Tying the window to the element's own full height (as an earlier version of this did,
       // vh + rect.height) meant a tall paragraph needed nearly a full extra viewport of scrolling
       // on top of its own height just to finish revealing — for a block this size, close to
@@ -649,8 +671,11 @@ function setupScrollCharReveal(selectors) {
       return Math.min(1, Math.max(0, (vh - rect.top) / REVEAL_DISTANCE));
     });
 
-    groups.forEach(({ chars }, gi) => {
+    groups.forEach((grp, gi) => {
+      const { chars } = grp;
       const progress = progresses[gi];
+      if (progress === grp.last) return; // nothing changed for this heading: skip its letters
+      grp.last = progress;
       const n = chars.length;
       // Spreading thresholds as plain i/n (as an earlier version of this did) means the LAST
       // character's own threshold sits at (n-1)/n — for any text longer than a few characters,
@@ -677,9 +702,13 @@ function setupScrollCharReveal(selectors) {
       requestAnimationFrame(updateCharReveal);
     }
   }
+  function measureGroups() {
+    groups.forEach((grp) => { grp.top = pageTop(grp.el); grp.last = -1; });
+    updateCharReveal();
+  }
+  onLayoutChange(measureGroups);
   window.addEventListener('scroll', onScrollOrResize, { passive: true });
-  window.addEventListener('resize', onScrollOrResize, { passive: true });
-  updateCharReveal(); // paint the correct state for wherever the page happens to be scrolled on load
+  measureGroups(); // paint the correct state for wherever the page happens to be scrolled on load
 }
 // Every selector here was checked against the real current index.html before use (not assumed):
 // the intro statement keeps its existing heading+paragraph treatment; every other entry is ONE
@@ -705,6 +734,7 @@ function setupServicesScroll() {
   if (!containerEl || !panels.length) return;
 
   const n = panels.length;
+  let containerTop = 0, containerH = 0, cubeSize = 260, vpW = 0, vpH = 0; // cached layout (see measureServices)
 
   function smoothstep(t) {
     const clamped = Math.min(1, Math.max(0, t));
@@ -773,7 +803,7 @@ function setupServicesScroll() {
   function applyCube(progress) {
     const state = timelineState(progress);
     if (!serviceCube) return state;
-    const size = serviceCube.offsetWidth || 260;
+    const size = cubeSize;
     const half = size / 2;
     const yaw = groupYaw(progress) - introSpin;
     const tumble = introTumble;
@@ -855,9 +885,9 @@ function setupServicesScroll() {
     introSpin = (1 - u) * 160;  // a gentle turn so the 3D sides show while it bounces
     introTumble = 0;
     if (cubeViewport) {
-      const w = cubeViewport.clientWidth || window.innerWidth;
-      const h = cubeViewport.clientHeight || window.innerHeight;
-      const size = (serviceCube && serviceCube.offsetWidth) || 260;
+      const w = vpW || window.innerWidth;
+      const h = vpH || window.innerHeight;
+      const size = cubeSize;
       const s = START_SCALE + (1 - START_SCALE) * smoothstep((u - 0.55) / 0.45);
       const x = DROP_X * w * (1 - u);                 // steady sideways drift, like a thrown ball
       let y = -DROP_Y * h * bounceHeight(u);
@@ -973,7 +1003,7 @@ function setupServicesScroll() {
   }
   function updateFromScroll() {
     scrollTicking = false;
-    const rect = containerEl.getBoundingClientRect();
+    const rect = { top: containerTop - window.scrollY, height: containerH }; // cached, no layout read
     // Same sticky-pin progress formula as the earlier rotor build: the pin lasts exactly
     // (container height − viewport height) worth of scroll distance.
     const scrollable = rect.height - window.innerHeight;
@@ -992,9 +1022,17 @@ function setupServicesScroll() {
       requestAnimationFrame(updateFromScroll);
     }
   }
+  function measureServices() {
+    containerTop = pageTop(containerEl);
+    containerH = containerEl.offsetHeight;
+    cubeSize = (serviceCube && serviceCube.offsetWidth) || 260;
+    vpW = cubeViewport ? cubeViewport.clientWidth : 0;
+    vpH = cubeViewport ? cubeViewport.clientHeight : 0;
+    updateFromScroll();
+  }
+  onLayoutChange(measureServices);
   window.addEventListener('scroll', onScrollOrResize, { passive: true });
-  window.addEventListener('resize', onScrollOrResize, { passive: true });
-  updateFromScroll(); // paint the correct panel/cube photo for wherever the page happens to be scrolled on load
+  measureServices(); // paint the correct panel/cube photo for wherever the page happens to be scrolled on load
 }
 setupServicesScroll();
 
@@ -1110,7 +1148,7 @@ if (showreelVideo && showreelPlay) {
   const nodes = steps.map((s) => s.querySelector('.rm-node'));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let total = 0, nodeLen = [], nodeY = [], startY = 0, endDrop = 130, cur = 0, goal = 0, raf = 0;
+  let total = 0, nodeLen = [], nodeY = [], startY = 0, endDrop = 130, cur = 0, goal = 0, raf = 0, mapTop = 0;
 
   // returns the move-to plus one cubic segment per point pair, so a prefix of the path can be measured
   const catmull = (pts) => {
@@ -1175,12 +1213,13 @@ if (showreelVideo && showreelPlay) {
       return Math.min(total, probe.getTotalLength());
     });
     dashed.forEach((p) => { p.style.strokeDasharray = `${total} ${total}`; });
+    mapTop = pageTop(map);
     update(true);
   }
 
   function targetLen() {
     if (reduce) return total;
-    const y = window.innerHeight * 0.62 - map.getBoundingClientRect().top;
+    const y = window.innerHeight * 0.62 - (mapTop - window.scrollY); // cached page position
     if (y <= startY) return 0;
     if (y <= nodeY[0]) return nodeLen[0] * (y - startY) / (nodeY[0] - startY);
     for (let i = 0; i < nodeY.length - 1; i++) {
@@ -1215,6 +1254,7 @@ if (showreelVideo && showreelPlay) {
   }
 
   build();
+  onLayoutChange(() => { mapTop = pageTop(map); update(true); });
   window.addEventListener('scroll', () => update(false), { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(() => build()).observe(map);
   else window.addEventListener('resize', build);
@@ -1346,9 +1386,20 @@ function setupFireTitle() {
   if (!canvas || !title || prefersReducedMotion) return;
   const g = canvas.getContext('2d');
   let W = 0, H = 0, dpr = 1, unit = 1, edges = [], parts = [], running = false, last = 0;
+  // One soft flame sprite per colour step (yellow cooling to red), drawn once and reused, instead
+  // of building a new radial gradient for every particle on every frame.
+  const SPRITES = Array.from({ length: 12 }, (_, i) => {
+    const k = i / 11, hue = 48 - 46 * k, s = document.createElement('canvas');
+    s.width = s.height = 32;
+    const sg = s.getContext('2d'), grd = sg.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grd.addColorStop(0, `hsla(${hue},100%,${62 - 20 * k}%,1)`);
+    grd.addColorStop(1, `hsla(${hue},100%,45%,0)`);
+    sg.fillStyle = grd; sg.fillRect(0, 0, 32, 32);
+    return s;
+  });
 
   function measure() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -1407,16 +1458,11 @@ function setupFireTitle() {
       const k = p.life / p.max;
       if (k >= 1) { parts.splice(i, 1); continue; }
       const r = p.r * (1 - k * 0.7);
-      const hue = 48 - 46 * k; // yellow, cooling to red
-      const a = 0.16 * (1 - k) * Math.min(1, p.life / 3);
-      const grd = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-      grd.addColorStop(0, `hsla(${hue},100%,${62 - 20 * k}%,${a})`);
-      grd.addColorStop(1, `hsla(${hue},100%,45%,0)`);
-      g.fillStyle = grd;
-      g.save(); g.translate(p.x, p.y); g.scale(1, 1.9); g.translate(-p.x, -p.y); // flames are taller than wide
-      g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
-      g.restore();
+      g.globalAlpha = 0.16 * (1 - k) * Math.min(1, p.life / 3);
+      // sprite for this point in the yellow-to-red cooling, stretched 1.9x tall like a flame
+      g.drawImage(SPRITES[Math.min(11, (k * 12) | 0)], p.x - r, p.y - r * 1.9, r * 2, r * 3.8);
     }
+    g.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
 
@@ -1435,3 +1481,12 @@ function setupFireTitle() {
   }, { rootMargin: '100px 0px' }).observe(wrap);
 }
 setupFireTitle();
+
+// Performance: pause looping CSS animations in sections that are off screen (see .anim-paused).
+(function pauseOffscreenAnimations() {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle('anim-paused', !e.isIntersecting));
+  }, { rootMargin: '150px 0px' });
+  document.querySelectorAll('main > section, body > section, .marquee, .gallery-strip, .stats-strip, .recent-work, .cta-band, footer').forEach((el) => io.observe(el));
+})();

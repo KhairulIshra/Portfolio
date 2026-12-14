@@ -152,6 +152,10 @@
 const CHARACTERS = {"vfx": {"name": "VFX &amp; Compositing", "tag": "Visual Effects", "cover": "assets/vfx/vfx/cover.jpg?v=1", "items": [{"type": "video", "src": "assets/vfx/vfx/01.mp4?v=1", "poster": "assets/vfx/vfx/01.jpg?v=1", "title": "Final Render", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/vfx/vfx/02.mp4?v=1", "poster": "assets/vfx/vfx/02.jpg?v=1", "title": "Sara Animation", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/vfx/vfx/03.mp4?v=1", "poster": "assets/vfx/vfx/03.jpg?v=1", "title": "VFX Breakdown", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/vfx/vfx/04.mp4?v=2", "poster": "assets/vfx/vfx/04.jpg?v=2", "title": "VFX Shot", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/vfx/vfx/05.mp4?v=1", "poster": "assets/vfx/vfx/05.jpg?v=1", "title": "Video 01", "w": 1080, "h": 1920}, {"type": "video", "src": "assets/vfx/vfx/06.mp4?v=1", "poster": "assets/vfx/vfx/06.jpg?v=1", "title": "Video 02", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/vfx/vfx/07.mp4?v=1", "poster": "assets/vfx/vfx/07.jpg?v=1", "title": "Video Editing", "w": 1920, "h": 1080}]}};
 const ORDER = ["vfx"];
 
+// Grid tiles and cards use small thumbnails (thumbs/ next to each file, 800px wide; video tiles
+// use a still frame); the full-size file loads only in the viewer.
+const thumbOf = (src) => src.replace(/\/([^/?#]+)\.(jpg|mp4)([?#].*)?$/, (m, name, ext, q) => `/thumbs/${name}.jpg${ext === 'jpg' && q ? q : ''}`);
+
 const countText = (items) => {
   const p = items.filter((i) => i.type === 'image').length;
   const v = items.filter((i) => i.type === 'video').length;
@@ -166,7 +170,7 @@ ORDER.forEach((slug) => {
   const card = document.createElement('a');
   card.className = 'card';
   card.href = `#${slug}`;
-  card.innerHTML = `<div class="card-media-wrap"><div class="card-media" style="background-image:url('${cover.src}')"></div></div>
+  card.innerHTML = `<div class="card-media-wrap"><div class="card-media" style="background-image:url('${thumbOf(cover.src)}')"></div></div>
     <div class="card-bar"><div><h2 class="card-name">${c.name}</h2><p class="card-tag">${c.tag}</p><p class="card-meta">${countText(c.items)}${c.model ? ' &middot; 360&deg; 3D model' : ''}</p></div><span class="card-arrow" aria-hidden="true">&rarr;</span></div>`;
   grid.appendChild(card);
 });
@@ -201,10 +205,10 @@ function openGallery(slug) {
     tile.className = 'tile' + (it.type === 'video' ? ' is-video' : '');
     if (it.type === 'image') {
       tile.setAttribute('aria-label', `Open image ${idx + 1}`);
-      tile.innerHTML = `<img src="${it.src}" alt="${c.name} ${idx + 1}" loading="lazy" width="${it.w}" height="${it.h}">`;
+      tile.innerHTML = `<img src="${thumbOf(it.src)}" alt="${c.name} ${idx + 1}" loading="lazy" decoding="async" width="${it.w}" height="${it.h}">`;
     } else {
       tile.setAttribute('aria-label', `Play video: ${it.title}`);
-      tile.innerHTML = `${it.poster ? `<img src="${it.poster}" alt="${it.title}" loading="lazy" width="${it.w}" height="${it.h}">` : `<video src="${it.src}#t=0.5" muted playsinline preload="metadata"></video>`}<span class="play"><i></i></span><span class="tile-cap">${it.title || 'Video'}</span>`;
+      tile.innerHTML = `${it.poster ? `<img src="${it.poster}" alt="${it.title}" loading="lazy" width="${it.w}" height="${it.h}">` : `<img src="${thumbOf(it.src)}" alt="" loading="lazy" decoding="async">`}<span class="play"><i></i></span><span class="tile-cap">${it.title || 'Video'}</span>`;
     }
     tile.addEventListener('click', () => openViewer(idx));
     tiles.push({ el: tile, r: it.w && it.h ? it.h / it.w : 9 / 16 });
@@ -310,6 +314,7 @@ function renderViewer() {
     ? `<img src="${it.src}" alt="${CHARACTERS[current].name} ${vIndex + 1}">`
     : `<video src="${it.src}"${it.poster ? ` poster="${it.poster}"` : ''} controls autoplay playsinline></video>`;
   document.getElementById('viewerCount').textContent = `${vIndex + 1} / ${items.length}`;
+  [1, -1].forEach((d) => { const nb = items[(vIndex + d + items.length) % items.length]; if (nb.type === 'image') new Image().src = nb.src; });
 }
 function openViewer(i) { vIndex = i; renderViewer(); viewer.hidden = false; document.getElementById('viewerClose').focus(); }
 function closeViewer() { viewer.hidden = true; vMedia.innerHTML = ''; }

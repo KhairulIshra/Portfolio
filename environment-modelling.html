@@ -152,6 +152,10 @@
 const CHARACTERS = {"cafe": {"name": "Cafe", "tag": "Environment", "cover": "assets/environment/cafe/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/environment/cafe/01.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/02.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/03.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/04.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/05.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/06.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/08.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/09.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/10.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/11.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/12.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/13.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/14.jpg?v=1", "w": 1920, "h": 1080}]}, "castle": {"name": "Castle", "tag": "Environment", "cover": "assets/environment/castle/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/environment/castle/01.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/castle/02.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/castle/03.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/castle/04.jpg?v=1", "w": 2048, "h": 2624}, {"type": "image", "src": "assets/environment/castle/05.jpg?v=1", "w": 2048, "h": 2624}, {"type": "image", "src": "assets/environment/castle/06.jpg?v=1", "w": 2048, "h": 2624}, {"type": "image", "src": "assets/environment/castle/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/08.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/09.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/10.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/11.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/12.jpg?v=1", "w": 1920, "h": 1080}]}, "old-tower": {"name": "Old Tower", "tag": "Environment", "cover": "assets/environment/old-tower/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/environment/old-tower/01.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/old-tower/02.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/old-tower/03.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/old-tower/04.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/05.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/06.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/08.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/09.jpg?v=1", "w": 1920, "h": 1080}]}};
 const ORDER = ["cafe", "castle", "old-tower"];
 
+// Grid tiles and cards use small thumbnails (thumbs/ next to each file, 800px wide; video tiles
+// use a still frame); the full-size file loads only in the viewer.
+const thumbOf = (src) => src.replace(/\/([^/?#]+)\.(jpg|mp4)([?#].*)?$/, (m, name, ext, q) => `/thumbs/${name}.jpg${ext === 'jpg' && q ? q : ''}`);
+
 const countText = (items) => {
   const p = items.filter((i) => i.type === 'image').length;
   const v = items.filter((i) => i.type === 'video').length;
@@ -166,7 +170,7 @@ ORDER.forEach((slug) => {
   const card = document.createElement('a');
   card.className = 'card';
   card.href = `#${slug}`;
-  card.innerHTML = `<div class="card-media-wrap"><div class="card-media" style="background-image:url('${cover.src}')"></div></div>
+  card.innerHTML = `<div class="card-media-wrap"><div class="card-media" style="background-image:url('${thumbOf(cover.src)}')"></div></div>
     <div class="card-bar"><div><h2 class="card-name">${c.name}</h2><p class="card-tag">${c.tag}</p><p class="card-meta">${countText(c.items)}${c.model ? ' &middot; 360&deg; 3D model' : ''}</p></div><span class="card-arrow" aria-hidden="true">&rarr;</span></div>`;
   grid.appendChild(card);
 });
@@ -201,10 +205,10 @@ function openGallery(slug) {
     tile.className = 'tile' + (it.type === 'video' ? ' is-video' : '');
     if (it.type === 'image') {
       tile.setAttribute('aria-label', `Open image ${idx + 1}`);
-      tile.innerHTML = `<img src="${it.src}" alt="${c.name} ${idx + 1}" loading="lazy" width="${it.w}" height="${it.h}">`;
+      tile.innerHTML = `<img src="${thumbOf(it.src)}" alt="${c.name} ${idx + 1}" loading="lazy" decoding="async" width="${it.w}" height="${it.h}">`;
     } else {
       tile.setAttribute('aria-label', `Play video: ${it.title}`);
-      tile.innerHTML = `<video src="${it.src}#t=0.5" muted playsinline preload="metadata"></video><span class="play"><i></i></span><span class="tile-cap">Video</span>`;
+      tile.innerHTML = `<img src="${thumbOf(it.src)}" alt="" loading="lazy" decoding="async"><span class="play"><i></i></span><span class="tile-cap">Video</span>`;
     }
     tile.addEventListener('click', () => openViewer(idx));
     tiles.push({ el: tile, r: it.type === 'image' ? it.h / it.w : 9 / 16 });
@@ -310,6 +314,7 @@ function renderViewer() {
     ? `<img src="${it.src}" alt="${CHARACTERS[current].name} ${vIndex + 1}">`
     : `<video src="${it.src}" controls autoplay playsinline></video>`;
   document.getElementById('viewerCount').textContent = `${vIndex + 1} / ${items.length}`;
+  [1, -1].forEach((d) => { const nb = items[(vIndex + d + items.length) % items.length]; if (nb.type === 'image') new Image().src = nb.src; });
 }
 function openViewer(i) { vIndex = i; renderViewer(); viewer.hidden = false; document.getElementById('viewerClose').focus(); }
 function closeViewer() { viewer.hidden = true; vMedia.innerHTML = ''; }

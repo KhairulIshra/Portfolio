@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=57" />
+<link rel="stylesheet" href="css/style.css?v=58" />
 </head>
 <body>
 
@@ -16,7 +16,6 @@
   <div class="custom-cursor" id="customCursor" aria-hidden="true">
     <span class="cc-ring"></span>
     <span class="cc-dot"></span>
-    <span class="cc-label"></span>
   </div>
 
   <!-- Brand mark — top-left, outside the floating nav pill. The reference's own desktop logo is
@@ -24,7 +23,7 @@
        .logo-desktop wrapper is visible by default and only display:none inside a smaller-
        breakpoint media query) — reused here as a generic geometric mark, recolored to this
        site's palette. The giant centered hero wordmark below still carries the actual name. -->
-  <a href="#top" class="site-brand" data-cursor="Click" aria-label="Khairul Ishra — home">
+  <a href="#top" class="site-brand" aria-label="Khairul Ishra — home">
     <svg class="brand-mark" width="40" height="40" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path fill-rule="evenodd" clip-rule="evenodd" d="M35.5583 6.46515C19.4906 6.46515 6.46515 19.4906 6.46515 35.5583C6.46515 51.6261 19.4906 64.6515 35.5583 64.6515C51.6261 64.6515 64.6515 51.6261 64.6515 35.5583C64.6515 19.4906 51.6261 6.46515 35.5583 6.46515ZM0 35.5583C0 15.92 15.92 0 35.5583 0C55.1967 0 71.1167 15.92 71.1167 35.5583C71.1167 55.1967 55.1967 71.1167 35.5583 71.1167C15.92 71.1167 0 55.1967 0 35.5583Z" fill="currentColor"/>
       <path fill-rule="evenodd" clip-rule="evenodd" d="M53.2974 23.503C54.2451 20.518 51.4143 17.7144 48.4385 18.6908L28.1688 25.3418C26.9955 25.7268 26.0788 26.6524 25.7052 27.8294L19.4244 47.6136C18.4768 50.5987 21.3076 53.4023 24.2834 52.4258L44.553 45.7749C45.7264 45.3899 46.643 44.4643 47.0167 43.2873L53.2974 23.503ZM36.3572 40.1761C38.9076 40.1761 40.9751 38.1086 40.9751 35.5582C40.9751 33.0078 38.9076 30.9403 36.3572 30.9403C33.8068 30.9403 31.7393 33.0078 31.7393 35.5582C31.7393 38.1086 33.8068 40.1761 36.3572 40.1761Z" fill="currentColor"/>
@@ -44,7 +43,7 @@
         <li class="nav-link-wrapper"><a href="#work">Projects</a></li>
         <li class="nav-link-wrapper"><a href="#showreel">Showreel</a></li>
       </ul>
-      <a href="#contact" class="nav-cta" data-cursor="Click">Let's Talk</a>
+      <a href="#contact" class="nav-cta">Let's Talk</a>
     </nav>
   </header>
 
@@ -83,12 +82,12 @@
       </div>
 
       <div class="hero-thumbs reveal-up" style="--d:2">
-        <img src="assets/photos/header-1.jpg?v=4" alt="3D burger render" loading="lazy" tabindex="0" data-cursor="">
-        <img src="assets/photos/header-2.jpg?v=4" alt="Dark fantasy character render" loading="lazy" tabindex="0" data-cursor="">
-        <img src="assets/photos/header-3.jpg?v=4" alt="Stylised furry creature render" loading="lazy" tabindex="0" data-cursor="">
-        <img src="assets/photos/header-4.jpg?v=4" alt="Warrior character sculpt" loading="lazy" tabindex="0" data-cursor="">
-        <img src="assets/photos/header-5.jpg?v=5" alt="Blood-stained ghost hand render" loading="lazy" tabindex="0" data-cursor="">
-        <img src="assets/photos/header-6.jpg?v=4" alt="Stylised explorer character" loading="lazy" tabindex="0" data-cursor="">
+        <img src="assets/photos/header-1.jpg?v=4" alt="3D burger render" loading="lazy" tabindex="0">
+        <img src="assets/photos/header-2.jpg?v=4" alt="Dark fantasy character render" loading="lazy" tabindex="0">
+        <img src="assets/photos/header-3.jpg?v=4" alt="Stylised furry creature render" loading="lazy" tabindex="0">
+        <img src="assets/photos/header-4.jpg?v=4" alt="Warrior character sculpt" loading="lazy" tabindex="0">
+        <img src="assets/photos/header-5.jpg?v=5" alt="Blood-stained ghost hand render" loading="lazy" tabindex="0">
+        <img src="assets/photos/header-6.jpg?v=4" alt="Stylised explorer character" loading="lazy" tabindex="0">
       </div>
 
       <div class="hero-bottom">
@@ -120,7 +119,7 @@
         <h2 class="display-title about-name">Khairul Ishra<span class="dot">.</span></h2>
         <p class="about-text">A 3D Generalist, VFX creator and graphic designer. I turn ideas into compelling visual stories, from concept and art direction to finished 3D and graphic work. My work covers 3D modelling, digital sculpting, look development, rigging, texturing, animation, VFX compositing and creative direction.</p>
         <p class="about-text">I recently completed my BA (Hons) in Animation &amp; VFX at AMDT School of Creativity, in collaboration with Falmouth University, where I built a strong foundation in 3D production, visual effects, game development and creative technology.</p>
-        <button type="button" class="btn btn-outline-red" id="resumeBtn" data-cursor="Click" aria-haspopup="dialog">Request Resume <span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
+        <button type="button" class="btn btn-outline-red" id="resumeBtn" aria-haspopup="dialog">Request Resume <span class="btn-arrow" aria-hidden="true">&rarr;</span></button>
       </div>
       <figure class="about-portrait">
         <img src="assets/photos/founder.jpg" alt="Khairul Ishra" loading="lazy">
@@ -302,39 +301,39 @@
         <h2 class="display-title">What I Do<span class="dot">.</span></h2>
         <p class="display-sub">Exploring creativity through 3D, animation, visual effects and digital design.</p>
         <div class="work-boxes">
-          <a href="characters.html" class="work-box" data-cursor="View" data-link>
+          <a href="characters.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-character.jpg');background-position:center 14%"></div>
             <div class="work-box-bar"><span class="work-box-title">3D Character Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="hard-surface.html" class="work-box" data-cursor="View" data-link>
+          <a href="hard-surface.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-hard-surface.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Hard Surface Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="food-modelling.html" class="work-box" data-cursor="View" data-link>
+          <a href="food-modelling.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-food.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Food Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="game-development.html" class="work-box" data-cursor="View" data-link>
+          <a href="game-development.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-game.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Game Development</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="environment-modelling.html" class="work-box" data-cursor="View" data-link>
+          <a href="environment-modelling.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-environment.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Environment Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="creature-modelling.html" class="work-box" data-cursor="View" data-link>
+          <a href="creature-modelling.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-creature.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Creature Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="jewel-modelling.html" class="work-box" data-cursor="View" data-link>
+          <a href="jewel-modelling.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-jewel.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Jewel Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="vfx-compositing.html" class="work-box" data-cursor="View" data-link>
+          <a href="vfx-compositing.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-vfx.jpg?v=2')"></div>
             <div class="work-box-bar"><span class="work-box-title">Visual Effects (VFX) &amp; Compositing</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
-          <a href="horror-hand.html" class="work-box" data-cursor="View" data-link>
+          <a href="horror-hand.html" class="work-box" data-link>
             <div class="work-box-media" style="background-image:url('assets/photos/work-horror-hand.jpg')"></div>
             <div class="work-box-bar"><span class="work-box-title">Horror Hand</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
@@ -353,7 +352,7 @@
           <video id="showreelVideo" poster="assets/photos/showreel-poster.jpg?v=3" preload="none" playsinline>
             <source src="assets/showreel.mp4?v=2" type="video/mp4">
           </video>
-          <button type="button" class="showreel-play" id="showreelPlay" aria-label="Play showreel" data-cursor="Play">
+          <button type="button" class="showreel-play" id="showreelPlay" aria-label="Play showreel">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
           </button>
           <p class="showreel-soon">Showreel coming soon</p>
@@ -395,7 +394,7 @@
     <section class="cta-band">
       <div class="container">
         <h2 class="section-title">Let's Build Something That Moves.</h2>
-        <a href="#contact" class="btn btn-primary btn-glow" data-cursor="Click">Say Hello</a>
+        <a href="#contact" class="btn btn-primary btn-glow">Say Hello</a>
       </div>
     </section>
 
@@ -425,7 +424,7 @@
           </div>
           <label class="sr-only" for="qc-message">Message</label>
           <textarea id="qc-message" name="message" rows="4" placeholder="Hiring, a project, or just saying hi..." required></textarea>
-          <button type="submit" class="btn btn-primary" data-cursor="Click">Send Message</button>
+          <button type="submit" class="btn btn-primary">Send Message</button>
           <p class="form-status" aria-live="polite"></p>
         </form>
       </div>
@@ -465,7 +464,7 @@
   </div><div class="lightbox" id="lightbox" aria-hidden="true">
     <div class="lightbox-backdrop" data-lightbox-close></div>
     <div class="lightbox-panel">
-      <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close" data-cursor="Close">&times;</button>
+      <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close">&times;</button>
       <div class="lightbox-media" id="lightboxMedia"></div>
       <div class="lightbox-info">
         <span class="lightbox-name" id="lightboxName"></span>
@@ -500,6 +499,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=48"></script>
+  <script src="js/main.js?v=49"></script>
 </body>
 </html>
