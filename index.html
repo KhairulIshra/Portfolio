@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=56" />
+<link rel="stylesheet" href="css/style.css?v=57" />
 </head>
 <body>
 
@@ -344,7 +344,10 @@
 
     <section id="showreel" class="section section-glow showreel-section">
       <div class="container">
-        <h2 class="display-title">Showreel<span class="dot">.</span></h2>
+        <div class="fire-title">
+          <canvas class="fire-canvas" aria-hidden="true"></canvas>
+          <h2 class="display-title">Showreel<span class="dot">.</span></h2>
+        </div>
         <p class="display-sub">Exploring creativity through 3D, animation, visual effects and digital design.</p>
         <div class="showreel-frame" id="showreelFrame">
           <video id="showreelVideo" poster="assets/photos/showreel-poster.jpg?v=3" preload="none" playsinline>
@@ -497,6 +500,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=47"></script>
+  <script src="js/main.js?v=48"></script>
 </body>
 </html>

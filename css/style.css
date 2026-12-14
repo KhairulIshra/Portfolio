@@ -657,6 +657,11 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 600px) { .work-boxes { grid-template-columns: 1fr; } }
 
 .showreel-section { text-align: center; }
+/* Showreel heading on fire: warm white-hot letters, with flames (canvas, drawn by main.js) licking
+   up off the tops of the letters. The canvas reaches above the heading to leave room for them. */
+.fire-title { position: relative; }
+.fire-title .display-title { position: relative; z-index: 1; color: #fff3e0; text-shadow: 0 0 6px rgba(255, 190, 90, 0.7), 0 0 16px rgba(255, 110, 30, 0.45); }
+.fire-canvas { position: absolute; left: 0; top: -1.3em; width: 100%; height: calc(100% + 1.3em); font-size: clamp(2.6rem, 5.2vw, 4.6rem); pointer-events: none; z-index: 0; }
 .showreel-section .display-sub { margin-inline: auto; }
 .showreel-frame { position: relative; max-width: 1220px; margin: 0 auto; border: 1.5px solid color-mix(in srgb, var(--red) 65%, transparent); border-radius: 16px; overflow: hidden; box-shadow: 0 0 60px rgba(190, 10, 20, 0.25); aspect-ratio: 16 / 9; background: #000; }
 .showreel-frame video { width: 100%; height: 100%; object-fit: cover; display: block; }

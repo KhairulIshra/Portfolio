@@ -1335,3 +1335,103 @@ if (showreelVideo && showreelPlay) {
   });
 })();
 
+// Showreel heading on fire. The heading is drawn into an offscreen mask to find the top edge of
+// every letter; small additive flame particles keep rising from those points, swaying, shrinking
+// and cooling from yellow to deep red, so they merge into flames licking up off the letters.
+// Runs only while the heading is on screen; reduced motion keeps just the static warm glow.
+function setupFireTitle() {
+  const wrap = document.querySelector('.fire-title');
+  const canvas = wrap && wrap.querySelector('.fire-canvas');
+  const title = wrap && wrap.querySelector('.display-title');
+  if (!canvas || !title || prefersReducedMotion) return;
+  const g = canvas.getContext('2d');
+  let W = 0, H = 0, dpr = 1, unit = 1, edges = [], parts = [], running = false, last = 0;
+
+  function measure() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const cs = getComputedStyle(title);
+    const fs = parseFloat(cs.fontSize) || 64;
+    unit = fs / 73.6; // the preview was tuned at a 73.6px heading
+    const cr = canvas.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const tr = range.getBoundingClientRect();
+    const mask = document.createElement('canvas');
+    mask.width = Math.ceil(W); mask.height = Math.ceil(H);
+    const mg = mask.getContext('2d', { willReadFrequently: true });
+    mg.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    if ('letterSpacing' in mg) mg.letterSpacing = cs.letterSpacing;
+    const text = title.textContent;
+    const m = mg.measureText(text);
+    const x = tr.left - cr.left + (tr.width - m.width) / 2;
+    const y = tr.top - cr.top + (tr.height + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+    mg.fillText(text, x, y);
+    const d = mg.getImageData(0, 0, mask.width, mask.height).data;
+    const mw = mask.width;
+    edges = [];
+    for (let py = 2; py < mask.height; py++) {
+      for (let px = 0; px < mw; px++) {
+        if (d[(py * mw + px) * 4 + 3] > 128 && d[((py - 2) * mw + px) * 4 + 3] < 40) edges.push(px, py);
+      }
+    }
+  }
+
+  function spawn() {
+    const i = ((Math.random() * edges.length) / 2) | 0;
+    parts.push({
+      x: edges[i * 2], y: edges[i * 2 + 1] + 3 * unit,
+      vx: (Math.random() - 0.5) * 0.2 * unit, vy: -(0.5 + Math.random() * 0.9) * unit,
+      r: (3 + Math.random() * 4) * unit, life: 0, max: 16 + Math.random() * 26, ph: Math.random() * 6.28,
+    });
+  }
+
+  function frame(now) {
+    if (!running) return;
+    const dt = last ? Math.min(3, (now - last) / 16.67) : 1; // same speed at 60 Hz and 120 Hz
+    last = now;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    if (edges.length) {
+      const n = Math.round(45 * dt * Math.min(1.4, Math.max(0.5, unit)));
+      for (let k = 0; k < n; k++) spawn();
+    }
+    g.globalCompositeOperation = 'lighter';
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.life += dt; p.ph += 0.12 * dt;
+      p.x += (p.vx + Math.sin(p.ph + p.y * 0.05) * 0.3 * unit) * dt;
+      p.y += p.vy * dt; p.vy *= Math.pow(1.03, dt);
+      const k = p.life / p.max;
+      if (k >= 1) { parts.splice(i, 1); continue; }
+      const r = p.r * (1 - k * 0.7);
+      const hue = 48 - 46 * k; // yellow, cooling to red
+      const a = 0.16 * (1 - k) * Math.min(1, p.life / 3);
+      const grd = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      grd.addColorStop(0, `hsla(${hue},100%,${62 - 20 * k}%,${a})`);
+      grd.addColorStop(1, `hsla(${hue},100%,45%,0)`);
+      g.fillStyle = grd;
+      g.save(); g.translate(p.x, p.y); g.scale(1, 1.9); g.translate(-p.x, -p.y); // flames are taller than wide
+      g.beginPath(); g.arc(p.x, p.y, r, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function start() { if (running) return; running = true; last = 0; requestAnimationFrame(frame); }
+  function stop() { running = false; parts = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, canvas.width, canvas.height); }
+
+  let measured = false;
+  const ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  ready.then(() => { measure(); measured = true; });
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(measure, 150); });
+  new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { if (!measured) { measure(); measured = true; } start(); } else stop();
+    });
+  }, { rootMargin: '100px 0px' }).observe(wrap);
+}
+setupFireTitle();
