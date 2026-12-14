@@ -93,6 +93,7 @@
   @media (max-width: 640px) { .viewer-stage { padding: 0 8px 70px; } .nav { top: auto; bottom: 12px; transform: none; } .nav.prev { left: 30%; } .nav.next { right: 30%; } }
   @media (prefers-reduced-motion: reduce) { .card, .card-media { transition: none; } }
 </style>
+<link rel="stylesheet" href="css/compare.css?v=1">
 </head>
 <body>
   <div class="topbar"><div class="wrap">
@@ -120,6 +121,7 @@
         <h2 id="galleryTitle"></h2>
         <p class="sub" id="galleryMeta"></p>
       </div>
+      <section class="cmp" id="compareWrap" hidden aria-label="Clay and textured comparison"></section>
       <div class="model-wrap" id="modelWrap" hidden>
         <div class="model-head">
           <p class="label"><span class="badge-360">360&deg;</span> Interactive 3D model</p>
@@ -145,6 +147,7 @@
     </div>
   </div>
 
+<script src="js/compare.js?v=1"></script>
 <script>
 const CHARACTERS = {"cafe": {"name": "Cafe", "tag": "Environment", "cover": "assets/environment/cafe/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/environment/cafe/01.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/02.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/03.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/04.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/05.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/06.jpg?v=1", "w": 1536, "h": 2048}, {"type": "image", "src": "assets/environment/cafe/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/08.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/09.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/10.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/11.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/12.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/13.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/cafe/14.jpg?v=1", "w": 1920, "h": 1080}]}, "castle": {"name": "Castle", "tag": "Environment", "cover": "assets/environment/castle/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/environment/castle/01.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/castle/02.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/castle/03.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/castle/04.jpg?v=1", "w": 2048, "h": 2624}, {"type": "image", "src": "assets/environment/castle/05.jpg?v=1", "w": 2048, "h": 2624}, {"type": "image", "src": "assets/environment/castle/06.jpg?v=1", "w": 2048, "h": 2624}, {"type": "image", "src": "assets/environment/castle/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/08.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/09.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/10.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/11.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/castle/12.jpg?v=1", "w": 1920, "h": 1080}]}, "old-tower": {"name": "Old Tower", "tag": "Environment", "cover": "assets/environment/old-tower/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/environment/old-tower/01.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/old-tower/02.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/old-tower/03.jpg?v=1", "w": 2048, "h": 3072}, {"type": "image", "src": "assets/environment/old-tower/04.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/05.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/06.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/08.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/environment/old-tower/09.jpg?v=1", "w": 1920, "h": 1080}]}};
 const ORDER = ["cafe", "castle", "old-tower"];
@@ -207,6 +210,7 @@ function openGallery(slug) {
     tiles.push({ el: tile, r: it.type === 'image' ? it.h / it.w : 9 / 16 });
   });
   setupModel(c);
+  if (window.setupCompare) setupCompare(c);
   gallery.hidden = false;
   layoutMasonry();
   gallery.scrollTop = 0;

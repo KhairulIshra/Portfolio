@@ -93,6 +93,7 @@
   @media (max-width: 640px) { .viewer-stage { padding: 0 8px 70px; } .nav { top: auto; bottom: 12px; transform: none; } .nav.prev { left: 30%; } .nav.next { right: 30%; } }
   @media (prefers-reduced-motion: reduce) { .card, .card-media { transition: none; } }
 </style>
+<link rel="stylesheet" href="css/compare.css?v=1">
 </head>
 <body>
   <div class="topbar"><div class="wrap">
@@ -120,6 +121,7 @@
         <h2 id="galleryTitle"></h2>
         <p class="sub" id="galleryMeta"></p>
       </div>
+      <section class="cmp" id="compareWrap" hidden aria-label="Clay and textured comparison"></section>
       <div class="model-wrap" id="modelWrap" hidden>
         <div class="model-head">
           <p class="label"><span class="badge-360">360&deg;</span> Interactive 3D model</p>
@@ -145,6 +147,7 @@
     </div>
   </div>
 
+<script src="js/compare.js?v=1"></script>
 <script>
 const CHARACTERS = {"bangles": {"name": "Bangles", "tag": "Jewellery", "cover": "assets/jewel/bangles/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/jewel/bangles/01.jpg?v=1", "w": 1920, "h": 1440}, {"type": "image", "src": "assets/jewel/bangles/02.jpg?v=1", "w": 1920, "h": 1440}, {"type": "image", "src": "assets/jewel/bangles/03.jpg?v=1", "w": 1920, "h": 1440}, {"type": "image", "src": "assets/jewel/bangles/04.jpg?v=1", "w": 576, "h": 432}, {"type": "image", "src": "assets/jewel/bangles/05.jpg?v=1", "w": 576, "h": 432}, {"type": "image", "src": "assets/jewel/bangles/06.jpg?v=1", "w": 576, "h": 432}, {"type": "image", "src": "assets/jewel/bangles/07.jpg?v=1", "w": 1080, "h": 1080}, {"type": "image", "src": "assets/jewel/bangles/08.jpg?v=1", "w": 1080, "h": 1080}, {"type": "image", "src": "assets/jewel/bangles/09.jpg?v=1", "w": 1080, "h": 1080}, {"type": "image", "src": "assets/jewel/bangles/10.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/bangles/11.jpg?v=1", "w": 1919, "h": 1035}, {"type": "image", "src": "assets/jewel/bangles/12.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/bangles/13.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/bangles/14.jpg?v=1", "w": 1920, "h": 1080}]}, "chain-thali": {"name": "Chain - Thali", "tag": "Jewellery", "cover": "assets/jewel/chain-thali/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/jewel/chain-thali/01.jpg?v=1", "w": 1600, "h": 2000}, {"type": "image", "src": "assets/jewel/chain-thali/02.jpg?v=1", "w": 1600, "h": 2000}, {"type": "image", "src": "assets/jewel/chain-thali/03.jpg?v=1", "w": 1600, "h": 2000}, {"type": "image", "src": "assets/jewel/chain-thali/04.jpg?v=1", "w": 1600, "h": 2000}, {"type": "image", "src": "assets/jewel/chain-thali/05.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/chain-thali/06.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/chain-thali/07.jpg?v=1", "w": 1920, "h": 1080}]}, "earrings": {"name": "Earrings", "tag": "Jewellery", "cover": "assets/jewel/earrings/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/jewel/earrings/01.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/earrings/02.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/earrings/03.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/earrings/04.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/earrings/05.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/earrings/06.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/earrings/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/earrings/08.jpg?v=1", "w": 1920, "h": 1080}]}, "necklace": {"name": "Necklace", "tag": "Jewellery", "cover": "assets/jewel/necklace/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/jewel/necklace/01.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/necklace/02.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/necklace/03.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/necklace/04.jpg?v=1", "w": 1600, "h": 1600}, {"type": "image", "src": "assets/jewel/necklace/05.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/necklace/06.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/necklace/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/necklace/08.jpg?v=1", "w": 1920, "h": 1080}]}, "ring": {"name": "Ring", "tag": "Jewellery", "cover": "assets/jewel/ring/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/jewel/ring/01.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/ring/02.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/ring/03.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/ring/04.jpg?v=1", "w": 1920, "h": 1080}, {"type": "image", "src": "assets/jewel/ring/05.jpg?v=1", "w": 1096, "h": 588}, {"type": "image", "src": "assets/jewel/ring/06.jpg?v=1", "w": 1096, "h": 590}, {"type": "image", "src": "assets/jewel/ring/07.jpg?v=1", "w": 1096, "h": 589}, {"type": "image", "src": "assets/jewel/ring/08.jpg?v=1", "w": 1096, "h": 589}, {"type": "image", "src": "assets/jewel/ring/09.jpg?v=1", "w": 1096, "h": 588}, {"type": "image", "src": "assets/jewel/ring/10.jpg?v=1", "w": 1096, "h": 589}, {"type": "image", "src": "assets/jewel/ring/11.jpg?v=1", "w": 1096, "h": 589}, {"type": "image", "src": "assets/jewel/ring/12.jpg?v=1", "w": 1096, "h": 589}, {"type": "image", "src": "assets/jewel/ring/13.jpg?v=1", "w": 1096, "h": 589}, {"type": "image", "src": "assets/jewel/ring/14.jpg?v=1", "w": 1096, "h": 588}, {"type": "image", "src": "assets/jewel/ring/15.jpg?v=1", "w": 1096, "h": 589}]}};
 const ORDER = ["bangles", "chain-thali", "earrings", "necklace", "ring"];
@@ -207,6 +210,7 @@ function openGallery(slug) {
     tiles.push({ el: tile, r: it.type === 'image' ? it.h / it.w : 9 / 16 });
   });
   setupModel(c);
+  if (window.setupCompare) setupCompare(c);
   gallery.hidden = false;
   layoutMasonry();
   gallery.scrollTop = 0;

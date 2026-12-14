@@ -93,6 +93,7 @@
   @media (max-width: 640px) { .viewer-stage { padding: 0 8px 70px; } .nav { top: auto; bottom: 12px; transform: none; } .nav.prev { left: 30%; } .nav.next { right: 30%; } }
   @media (prefers-reduced-motion: reduce) { .card, .card-media { transition: none; } }
 </style>
+<link rel="stylesheet" href="css/compare.css?v=1">
 </head>
 <body>
   <div class="topbar"><div class="wrap">
@@ -120,6 +121,7 @@
         <h2 id="galleryTitle"></h2>
         <p class="sub" id="galleryMeta"></p>
       </div>
+      <section class="cmp" id="compareWrap" hidden aria-label="Clay and textured comparison"></section>
       <div class="model-wrap" id="modelWrap" hidden>
         <div class="model-head">
           <p class="label"><span class="badge-360">360&deg;</span> Interactive 3D model</p>
@@ -145,6 +147,7 @@
     </div>
   </div>
 
+<script src="js/compare.js?v=1"></script>
 <script>
 const CHARACTERS = {"horror-hand": {"name": "Horror Hand", "tag": "Creature &amp; Texturing", "cover": "assets/horror-hand/horror-hand/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/horror-hand/horror-hand/01.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/02.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/03.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/04.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/05.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/06.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/horror-hand/horror-hand/08.mp4?v=1", "poster": "assets/horror-hand/horror-hand/08.jpg?v=1", "title": "Making Process", "w": 1912, "h": 1072}]}};
 const ORDER = ["horror-hand"];
@@ -207,6 +210,7 @@ function openGallery(slug) {
     tiles.push({ el: tile, r: it.w && it.h ? it.h / it.w : 9 / 16 });
   });
   setupModel(c);
+  if (window.setupCompare) setupCompare(c);
   gallery.hidden = false;
   layoutMasonry();
   gallery.scrollTop = 0;
