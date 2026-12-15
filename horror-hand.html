@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Horror Hand | Khairul Ishra</title>
-<meta name="description" content="Horror Hand by Khairul Ishra: a blood-stained ghost hand, from sketch and ZBrush sculpt to Substance Painter texturing and Blender rendering." />
+<title>Additional Models | Khairul Ishra</title>
+<meta name="description" content="Additional Models by Khairul Ishra, including Horror Hand: a blood-stained ghost hand, from sketch and ZBrush sculpt to Substance Painter texturing and Blender rendering." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -50,6 +50,8 @@
   .gallery-head h2 { font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 600; letter-spacing: -.03em; margin: 0 0 8px; line-height: 1; }
   .masonry { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 80px; }
   .masonry-col { flex: 1 1 0; min-width: 0; }
+  .masonry { flex-wrap: wrap; }
+  .masonry-feature { flex: 0 0 100%; }
   .tile { break-inside: avoid; margin: 0 0 16px; display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; cursor: zoom-in; padding: 0; position: relative; }
   .tile:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   .tile img, .tile video { display: block; width: 100%; height: auto; }
@@ -104,7 +106,7 @@
   <main class="wrap">
     <header class="page">
       <p class="label">Projects</p>
-      <h1>Horror Hand<span class="dot">.</span></h1>
+      <h1>Additional Models<span class="dot">.</span></h1>
       <p class="sub">From sketch and ZBrush sculpt to Substance Painter texturing and Blender rendering.</p>
     </header>
     <section class="grid" id="charGrid" aria-label="Models"></section>
@@ -149,7 +151,7 @@
 
 <script src="js/compare.js?v=1"></script>
 <script>
-const CHARACTERS = {"horror-hand": {"name": "Horror Hand", "tag": "Creature &amp; Texturing", "cover": "assets/horror-hand/horror-hand/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/horror-hand/horror-hand/01.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/02.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/03.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/04.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/05.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/06.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/07.jpg?v=1", "w": 1920, "h": 1080}, {"type": "video", "src": "assets/horror-hand/horror-hand/08.mp4?v=1", "poster": "assets/horror-hand/horror-hand/08.jpg?v=1", "title": "Making Process", "w": 1912, "h": 1072}]}};
+const CHARACTERS = {"horror-hand": {"name": "Horror Hand", "tag": "Creature &amp; Texturing", "cover": "assets/horror-hand/horror-hand/07.jpg?v=1", "items": [{"type": "image", "src": "assets/horror-hand/horror-hand/07.jpg?v=1", "w": 1920, "h": 1080, "feature": true}, {"type": "image", "src": "assets/horror-hand/horror-hand/01.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/02.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/03.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/04.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/05.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/06.jpg?v=1", "w": 1080, "h": 1920}, {"type": "video", "src": "assets/horror-hand/horror-hand/08.mp4?v=1", "poster": "assets/horror-hand/horror-hand/08.jpg?v=1", "title": "Making Process", "w": 1912, "h": 1072}]}};
 const ORDER = ["horror-hand"];
 
 // Grid tiles and cards use small thumbnails (thumbs/ next to each file, 800px wide; video tiles
@@ -186,8 +188,9 @@ function layoutMasonry() {
   if (gGrid.dataset.cols === String(n) && gGrid.childElementCount) return;
   gGrid.dataset.cols = String(n);
   gGrid.innerHTML = '';
+  tiles.filter((t) => t.feature).forEach((t) => { const f = document.createElement('div'); f.className = 'masonry-feature'; f.appendChild(t.el); gGrid.appendChild(f); });
   const cols = Array.from({ length: n }, () => { const d = document.createElement('div'); d.className = 'masonry-col'; gGrid.appendChild(d); return { el: d, h: 0 }; });
-  tiles.forEach((t) => { const col = cols.reduce((a, b) => (b.h < a.h - 0.01 ? b : a)); col.el.appendChild(t.el); col.h += t.r + 0.06; });
+  tiles.filter((t) => !t.feature).forEach((t) => { const col = cols.reduce((a, b) => (b.h < a.h - 0.01 ? b : a)); col.el.appendChild(t.el); col.h += t.r + 0.06; });
 }
 window.addEventListener('resize', () => { if (!gallery.hidden) layoutMasonry(); });
 
@@ -205,13 +208,13 @@ function openGallery(slug) {
     tile.className = 'tile' + (it.type === 'video' ? ' is-video' : '');
     if (it.type === 'image') {
       tile.setAttribute('aria-label', `Open image ${idx + 1}`);
-      tile.innerHTML = `<img src="${thumbOf(it.src)}" alt="${c.name} ${idx + 1}" loading="lazy" decoding="async" width="${it.w}" height="${it.h}">`;
+      tile.innerHTML = `<img src="${it.feature ? it.src : thumbOf(it.src)}" alt="${c.name} ${idx + 1}" loading="lazy" decoding="async" width="${it.w}" height="${it.h}">`;
     } else {
       tile.setAttribute('aria-label', `Play video: ${it.title}`);
       tile.innerHTML = `${it.poster ? `<img src="${it.poster}" alt="${it.title}" loading="lazy" width="${it.w}" height="${it.h}">` : `<img src="${thumbOf(it.src)}" alt="" loading="lazy" decoding="async">`}<span class="play"><i></i></span><span class="tile-cap">${it.title || 'Video'}</span>`;
     }
     tile.addEventListener('click', () => openViewer(idx));
-    tiles.push({ el: tile, r: it.w && it.h ? it.h / it.w : 9 / 16 });
+    tiles.push({ el: tile, r: it.w && it.h ? it.h / it.w : 9 / 16, feature: !!it.feature });
   });
   setupModel(c);
   if (window.setupCompare) setupCompare(c);
@@ -299,7 +302,7 @@ function closeGallery() {
   current = null;
   gallery.hidden = true;
   document.body.style.overflow = '';
-  document.title = 'Horror Hand | Khairul Ishra';
+  document.title = 'Additional Models | Khairul Ishra';
 }
 document.getElementById('galleryBack').addEventListener('click', () => { if (ORDER.length === 1) { location.href = 'index.html#work'; return; } history.pushState(null, '', location.pathname); closeGallery(); });
 
