@@ -93,6 +93,12 @@
   [hidden] { display: none !important; }
   @media (max-width: 640px) { .viewer-stage { padding: 0 8px 70px; } .nav { top: auto; bottom: 12px; transform: none; } .nav.prev { left: 30%; } .nav.next { right: 30%; } }
   @media (prefers-reduced-motion: reduce) { .card, .card-media { transition: none; } }
+  /* Game videos shown full width, one per row, above the screenshots */
+  .big-videos { display: grid; gap: 40px; padding-bottom: 48px; }
+  .big-videos:empty { display: none; }
+  .big-video h3 { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 600; margin: 0 0 14px; }
+  .big-video h3 span { color: var(--red); margin-right: 8px; }
+  .big-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 14px; }
 </style>
 <link rel="stylesheet" href="css/compare.css?v=1">
 </head>
@@ -135,6 +141,7 @@
           <div class="model-progress" id="modelProgress" hidden><div class="model-progress-bar" id="modelBar"></div><span id="modelPct">Loading 0%</span></div>
         </div>
       </div>
+      <div class="big-videos" id="bigVideos"></div>
       <div class="masonry" id="galleryGrid"></div>
     </div>
   </section>
@@ -150,7 +157,7 @@
 
 <script src="js/compare.js?v=1"></script>
 <script>
-const CHARACTERS = {"game-project": {"name": "Game Project", "tag": "Gameplay", "cover": "assets/game/game-project/cover.jpg?v=1", "items": [{"type": "image", "src": "assets/game/game-project/01.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/02.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/03.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/04.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/05.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/06.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/07.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/08.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/09.jpg?v=1", "w": 1920, "h": 1032}]}};
+const CHARACTERS = {"game-project": {"name": "Game Project", "tag": "Gameplay", "cover": "assets/game/game-project/cover.jpg?v=1", "items": [{"type": "video", "big": true, "title": "<span>01</span>Gameplay", "src": "assets/game/game-project/game-1.mp4?v=1", "poster": "assets/game/game-project/thumbs/game-1.jpg?v=1"}, {"type": "video", "big": true, "title": "<span>02</span>Building the Game in Unreal Engine", "src": "assets/game/game-project/game-2.mp4?v=1", "poster": "assets/game/game-project/thumbs/game-2.jpg?v=1"}, {"type": "image", "src": "assets/game/game-project/01.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/02.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/03.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/04.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/05.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/06.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/07.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/08.jpg?v=1", "w": 1920, "h": 1032}, {"type": "image", "src": "assets/game/game-project/09.jpg?v=1", "w": 1920, "h": 1032}]}};
 const ORDER = ["game-project"];
 
 // Grid tiles and cards use small thumbnails (thumbs/ next to each file, 800px wide; video tiles
@@ -200,7 +207,17 @@ function openGallery(slug) {
   document.getElementById('galleryTag').innerHTML = c.tag;
   document.getElementById('galleryMeta').textContent = countText(c.items);
   gGrid.innerHTML = ''; gGrid.dataset.cols = ''; tiles = [];
+  const bigWrap = document.getElementById('bigVideos');
+  bigWrap.innerHTML = '';
   c.items.forEach((it, idx) => {
+    // A "big" video gets its own full-width player above the screenshots instead of a grid tile.
+    if (it.type === 'video' && it.big) {
+      const box = document.createElement('section');
+      box.className = 'big-video';
+      box.innerHTML = `<h3>${it.title}</h3><video controls playsinline preload="none" poster="${it.poster || thumbOf(it.src)}"><source src="${it.src}" type="video/mp4"></video>`;
+      bigWrap.appendChild(box);
+      return;
+    }
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'tile' + (it.type === 'video' ? ' is-video' : '');
@@ -297,6 +314,7 @@ function showModel(c) {
 
 function closeGallery() {
   teardownModel();
+  document.querySelectorAll('#bigVideos video').forEach((v) => v.pause());
   current = null;
   gallery.hidden = true;
   document.body.style.overflow = '';
@@ -319,7 +337,7 @@ function renderViewer() {
 }
 function openViewer(i) { vIndex = i; renderViewer(); viewer.hidden = false; document.getElementById('viewerClose').focus(); }
 function closeViewer() { viewer.hidden = true; vMedia.innerHTML = ''; }
-function step(d) { const n = CHARACTERS[current].items.length; vIndex = (vIndex + d + n) % n; renderViewer(); }
+function step(d) { const items = CHARACTERS[current].items, n = items.length; let k = 0; do { vIndex = (vIndex + d + n) % n; } while (items[vIndex].big && ++k < n); renderViewer(); }
 document.getElementById('viewerClose').addEventListener('click', closeViewer);
 document.getElementById('viewerPrev').addEventListener('click', () => step(-1));
 document.getElementById('viewerNext').addEventListener('click', () => step(1));

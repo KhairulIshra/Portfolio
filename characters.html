@@ -365,7 +365,7 @@ function renderViewer() {
 }
 function openViewer(i) { vIndex = i; renderViewer(); viewer.hidden = false; document.getElementById('viewerClose').focus(); }
 function closeViewer() { viewer.hidden = true; vMedia.innerHTML = ''; }
-function step(d) { const n = CHARACTERS[current].items.length; vIndex = (vIndex + d + n) % n; renderViewer(); }
+function step(d) { const items = CHARACTERS[current].items, n = items.length; let k = 0; do { vIndex = (vIndex + d + n) % n; } while (items[vIndex].big && ++k < n); renderViewer(); }
 document.getElementById('viewerClose').addEventListener('click', closeViewer);
 document.getElementById('viewerPrev').addEventListener('click', () => step(-1));
 document.getElementById('viewerNext').addEventListener('click', () => step(1));
