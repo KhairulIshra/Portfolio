@@ -910,9 +910,9 @@ ul { margin: 0; padding: 0; list-style: none; }
    each section's red glow is a soft cloud that drifts past its edges into its neighbours instead of
    stopping in a hard straight line. */
 .section, .cta-band, .stats-strip, .site-footer, .gallery-strip, .recent-work { border-top: 0; border-bottom: 0; }
-.section { padding-block: clamp(56px, 6vw, 110px); }
-.cta-band, .stats-strip { padding-block: clamp(48px, 5vw, 96px); }
-.site-footer { padding-block: clamp(56px, 6vw, 110px) 4vw; }
+.section { padding-block: clamp(32px, 3.5vw, 64px); }
+.cta-band, .stats-strip { padding-block: clamp(28px, 3vw, 56px); }
+.site-footer { padding-block: clamp(32px, 3.5vw, 64px) 4vw; }
 main > section, .stats-strip, .cta-band, .site-footer { background: transparent; }
 .section-glow { background: transparent; overflow: visible; overflow-x: clip; isolation: isolate; }
 .section-glow::before { content: ''; position: absolute; inset: -22% 0; z-index: -1; pointer-events: none;
