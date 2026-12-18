@@ -56,6 +56,12 @@
   .tile:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   .tile img, .tile video { display: block; width: 100%; height: auto; }
   .tile.is-video { cursor: pointer; }
+  /* Process videos shown full width, one per row, below the photos */
+  .big-videos { display: grid; gap: 40px; padding-bottom: 80px; }
+  .big-videos:empty { display: none; }
+  .masonry:has(+ .big-videos:not(:empty)) { padding-bottom: 40px; }
+  .big-video h3 { font-size: clamp(1.2rem, 2.4vw, 1.6rem); font-weight: 600; margin: 0 0 14px; }
+  .big-video video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); border-radius: 14px; }
   .play { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
   .play i { width: 64px; height: 64px; border-radius: 50%; background: var(--red); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(249,69,45,.45); }
   .play i::before { content: ""; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent #fff; margin-left: 4px; }
@@ -137,6 +143,7 @@
         </div>
       </div>
       <div class="masonry" id="galleryGrid"></div>
+      <div class="big-videos" id="bigVideos"></div>
     </div>
   </section>
 
@@ -151,7 +158,7 @@
 
 <script src="js/compare.js?v=1"></script>
 <script>
-const CHARACTERS = {"horror-hand": {"name": "Horror Hand", "tag": "Creature &amp; Texturing", "cover": "assets/horror-hand/horror-hand/07.jpg?v=1", "items": [{"type": "image", "src": "assets/horror-hand/horror-hand/07.jpg?v=1", "w": 1920, "h": 1080, "feature": true}, {"type": "image", "src": "assets/horror-hand/horror-hand/01.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/02.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/03.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/04.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/05.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/06.jpg?v=1", "w": 1080, "h": 1920}, {"type": "video", "src": "assets/horror-hand/horror-hand/08.mp4?v=1", "poster": "assets/horror-hand/horror-hand/08.jpg?v=1", "title": "Making Process", "w": 1912, "h": 1072}]}};
+const CHARACTERS = {"horror-hand": {"name": "Horror Hand", "tag": "Creature &amp; Texturing", "cover": "assets/horror-hand/horror-hand/07.jpg?v=1", "items": [{"type": "image", "src": "assets/horror-hand/horror-hand/07.jpg?v=1", "w": 1920, "h": 1080, "feature": true}, {"type": "image", "src": "assets/horror-hand/horror-hand/01.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/02.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/03.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/04.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/05.jpg?v=1", "w": 1080, "h": 1920}, {"type": "image", "src": "assets/horror-hand/horror-hand/06.jpg?v=1", "w": 1080, "h": 1920}, {"type": "video", "src": "assets/horror-hand/horror-hand/08.mp4?v=1", "big": true, "poster": "assets/horror-hand/horror-hand/08.jpg?v=1", "title": "Making Process", "w": 1912, "h": 1072}]}};
 const ORDER = ["horror-hand"];
 
 // Grid tiles and cards use small thumbnails (thumbs/ next to each file, 800px wide; video tiles
@@ -202,7 +209,17 @@ function openGallery(slug) {
   document.getElementById('galleryTag').innerHTML = c.tag;
   document.getElementById('galleryMeta').textContent = countText(c.items);
   gGrid.innerHTML = ''; gGrid.dataset.cols = ''; tiles = [];
+  const bigWrap = document.getElementById('bigVideos');
+  bigWrap.innerHTML = '';
   c.items.forEach((it, idx) => {
+    // A "big" video gets its own full-width player below the photos instead of a grid tile.
+    if (it.type === 'video' && it.big) {
+      const box = document.createElement('section');
+      box.className = 'big-video';
+      box.innerHTML = `<h3>${it.title}</h3><video controls playsinline preload="none" poster="${it.poster || thumbOf(it.src)}"><source src="${it.src}" type="video/mp4"></video>`;
+      bigWrap.appendChild(box);
+      return;
+    }
     const tile = document.createElement('button');
     tile.type = 'button';
     tile.className = 'tile' + (it.type === 'video' ? ' is-video' : '');
@@ -299,6 +316,7 @@ function showModel(c) {
 
 function closeGallery() {
   teardownModel();
+  document.getElementById('bigVideos').innerHTML = '';
   current = null;
   gallery.hidden = true;
   document.body.style.overflow = '';
