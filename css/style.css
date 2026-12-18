@@ -793,7 +793,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rm-ribbon-shine { stroke: rgba(255, 255, 255, .38); stroke-width: 4; transform: translateY(-5px); }
 .rm-head { fill: #fff; filter: drop-shadow(0 0 8px rgba(255, 150, 110, .95)) drop-shadow(0 0 18px rgba(249, 69, 45, .8)); transition: opacity .3s ease; }
 
-.roadmap-steps { list-style: none; margin: 0; padding: 40px 0 120px; display: flex; flex-direction: column; gap: clamp(140px, 22vh, 240px); position: relative; }
+.roadmap-steps { list-style: none; margin: 0; padding: 40px 0 70px; display: flex; flex-direction: column; gap: clamp(140px, 22vh, 240px); position: relative; }
 .rm-step { position: relative; min-height: 120px; }
 .rm-node {
   position: absolute; left: var(--x); top: 0; transform: translateX(-50%);
@@ -815,7 +815,16 @@ ul { margin: 0; padding: 0; list-style: none; }
   box-shadow: 0 0 0 7px rgba(249, 69, 45, .16), 0 12px 30px rgba(249, 69, 45, .5), inset 0 2px 0 rgba(255, 255, 255, .35);
 }
 .rm-step.is-active .rm-body { opacity: 1; transform: none; }
+.rm-finish { min-height: 84px; }
+.rm-finish .rm-node { width: 76px; height: 76px; margin-top: -6px; }
+.rm-finish .rm-node::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid rgba(249, 69, 45, .7); opacity: 0; }
+.rm-finish.is-active .rm-node::after { animation: rmPulse 1.8s ease-out infinite; }
+@keyframes rmPulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+.rm-finish .rm-body { margin-left: calc(var(--x) + 60px); padding-top: 10px; }
+.rm-finish .rm-body h3 { font-weight: 600; }
 @media (max-width: 760px) {
+  .rm-finish .rm-node { width: 60px; height: 60px; }
+  .rm-finish .rm-body { margin-left: 76px; }
   .rm-step { --x: 32px !important; }
   .rm-node { width: 52px; height: 52px; font-size: 1.05rem; }
   .rm-body { margin-left: 72px; }
@@ -823,6 +832,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rm-node, .rm-body { transition: none; }
+  .rm-finish.is-active .rm-node::after { animation: none; }
 }
 
 /* tighten the gap between the hero and About */

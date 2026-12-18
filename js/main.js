@@ -1136,11 +1136,11 @@ if (showreelVideo && showreelPlay) {
   // The portrait starts shifted above its slot (clipped by the section), so both animations
   // are triggered from the text block, which is always in its real position.
   if (portrait) portrait.classList.add('about-drop');
+  // the text reveals once; the portrait drops in again every time About scrolls back into view
   const io = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
-    intro.classList.add('about-in');
-    if (portrait) portrait.classList.add('is-dropped');
-    io.disconnect();
+    const shown = entries[0].isIntersecting;
+    if (shown) intro.classList.add('about-in');
+    if (portrait) portrait.classList.toggle('is-dropped', shown);
   }, { threshold: 0, rootMargin: '0px 0px -40px 0px' });
   io.observe(intro);
 })();
@@ -1203,12 +1203,8 @@ if (showreelVideo && showreelPlay) {
       }
       pts.push([next[0], next[1] - Math.min(90, gap * 0.25)]);
     });
-    const last = c[c.length - 1];
-    // run the ribbon on down to the very bottom of the section
-    const sectionEl = map.closest('section');
-    const sectionBottom = sectionEl ? sectionEl.getBoundingClientRect().bottom - box.top : last[1] + 130;
-    endDrop = Math.max(130, sectionBottom - last[1]);
-    pts.push([last[0], last[1] + endDrop * 0.5], [last[0], last[1] + endDrop]);
+    // the ribbon ends inside the final "Finished work" badge, so there is no loose tail
+    endDrop = 130;
     const { start, segs } = catmull(pts);
     const d = start + segs.join('');
     paths.forEach((p) => p.setAttribute('d', d));
