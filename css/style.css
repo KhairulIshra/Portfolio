@@ -700,6 +700,8 @@ ul { margin: 0; padding: 0; list-style: none; }
 /* Services heading pinned inside the cube stage so it stays on screen with the cube */
 #services { padding-top: 0; padding-bottom: clamp(32px, 3.5vw, 64px); }
 #process { padding-top: calc(clamp(32px, 3.5vw, 64px) - 2px); }
+/* the ribbon ends in the Finished work badge: keep What I Do close below it */
+.section#process { padding-bottom: clamp(8px, 1.5vw, 24px); }
 .services-heading { position: absolute; top: clamp(96px, 13vh, 130px); left: 7vw; z-index: 2; pointer-events: none; }
 .services-heading .section-label { margin-bottom: 0.4rem; }
 .services-heading .section-title { font-size: clamp(2.2rem, 3.4vw, 3.6rem); margin: 0; }
@@ -793,7 +795,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .rm-ribbon-shine { stroke: rgba(255, 255, 255, .38); stroke-width: 4; transform: translateY(-5px); }
 .rm-head { fill: #fff; filter: drop-shadow(0 0 8px rgba(255, 150, 110, .95)) drop-shadow(0 0 18px rgba(249, 69, 45, .8)); transition: opacity .3s ease; }
 
-.roadmap-steps { list-style: none; margin: 0; padding: 40px 0 70px; display: flex; flex-direction: column; gap: clamp(140px, 22vh, 240px); position: relative; }
+.roadmap-steps { list-style: none; margin: 0; padding: 40px 0 0; display: flex; flex-direction: column; gap: clamp(140px, 22vh, 240px); position: relative; }
 .rm-step { position: relative; min-height: 120px; }
 .rm-node {
   position: absolute; left: var(--x); top: 0; transform: translateX(-50%);
