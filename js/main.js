@@ -1,3 +1,15 @@
+// A refresh always starts at the top of the page, not where the visitor left off (and not at a
+// #section from the address bar). Arriving from a link to a section still goes to that section.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+(() => {
+  const nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  if (!nav || nav.type !== 'reload') return;
+  if (location.hash && !/^#(message-sent|resume-sent)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+  const toTop = () => window.scrollTo(0, 0);
+  toTop();
+  window.addEventListener('load', () => { toTop(); setTimeout(toTop, 0); });
+})();
+
 // Mobile nav toggle
 const navToggle = document.getElementById('navToggle');
 const navLinks = document.getElementById('navLinks');
