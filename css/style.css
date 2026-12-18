@@ -196,14 +196,14 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .hero-eyebrow { text-align: center; font-size: 0.8rem; font-weight: 400; letter-spacing: 0.05rem; text-transform: uppercase; color: var(--red); margin-bottom: 1.2rem; position: relative; z-index: 2; }
 
-.hero-thumbs { display: flex; justify-content: space-between; gap: 14px; width: min(45vw, 100% - 32px); margin: 2.6rem auto 0; position: relative; z-index: 2; }
-/* Five equal boxes spread across the width of the name above */
+.hero-thumbs { display: flex; justify-content: space-between; gap: 14px; width: min(72vw, 1100px, 100% - 32px); margin: 2.6rem auto 0; position: relative; z-index: 2; }
+/* Five equal boxes in a row under the name */
 .hero-thumbs img { flex: 1 1 0; min-width: 0; width: auto; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: var(--radius); filter: grayscale(0.2) contrast(1.05); transition: transform 0.5s ease; cursor: pointer; }
 /* Hovering one thumbnail scales it to 1 (its resting size) and dims every other one to 0.8, as a
    focus cue while its own full-bleed image is open behind everything. */
 .hero-thumbs.has-active img { transform: scale(0.8); }
 .hero-thumbs.has-active img.is-active { transform: scale(1); }
-@media (max-width: 900px) { .hero-thumbs { width: min(66vw, 100% - 24px); gap: 8px; } }
+@media (max-width: 900px) { .hero-thumbs { width: min(92vw, 100% - 24px); gap: 8px; } }
 
 .hero-bottom { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; z-index: 2; }
 
