@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Khairul Ishra — 3D Artist & Creative Designer</title>
 <meta name="description" content="Khairul Ishra is a Colombo, Sri Lanka based logo and motion designer — portfolio, skills, and experience, plus freelance logo/animation work and ready-made design assets." />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=69" />
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Inter";font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/inter-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}</style>
+<link rel="stylesheet" href="css/style.css?v=70" />
 </head>
 <body>
 
@@ -55,11 +54,11 @@
            else in the hero moves or is covered — only this background changes. See main.js for
            the open/closeFull state machine. -->
       <div class="hero-full-images" aria-hidden="true">
-        <div class="hero-full-image" data-hero-full-image="0" style="background-image:url('assets/photos/header-2-bg.jpg?v=4')"></div>
-        <div class="hero-full-image" data-hero-full-image="1" style="background-image:url('assets/photos/header-3-bg.jpg?v=4')"></div>
-        <div class="hero-full-image" data-hero-full-image="2" style="background-image:url('assets/photos/header-4-bg.jpg?v=4')"></div>
-        <div class="hero-full-image" data-hero-full-image="3" style="background-image:url('assets/photos/header-5-bg.jpg?v=6')"></div>
-        <div class="hero-full-image" data-hero-full-image="4" style="background-image:url('assets/photos/header-6-bg.jpg?v=4')"></div>
+        <div class="hero-full-image" data-hero-full-image="0" data-bg="assets/photos/header-2-bg.webp?v=4"></div>
+        <div class="hero-full-image" data-hero-full-image="1" data-bg="assets/photos/header-3-bg.webp?v=4"></div>
+        <div class="hero-full-image" data-hero-full-image="2" data-bg="assets/photos/header-4-bg.webp?v=4"></div>
+        <div class="hero-full-image" data-hero-full-image="3" data-bg="assets/photos/header-5-bg.webp?v=6"></div>
+        <div class="hero-full-image" data-hero-full-image="4" data-bg="assets/photos/header-6-bg.webp?v=4"></div>
       </div>
 
       <p class="hero-edge location" aria-hidden="true">[ Colombo, Sri Lanka ]</p>
@@ -81,11 +80,11 @@
       </div>
 
       <div class="hero-thumbs reveal-up" style="--d:2">
-        <img src="assets/photos/header-2.jpg?v=4" alt="Dark fantasy character render" loading="lazy" tabindex="0">
-        <img src="assets/photos/header-3.jpg?v=4" alt="Stylised furry creature render" loading="lazy" tabindex="0">
-        <img src="assets/photos/header-4.jpg?v=4" alt="Warrior character sculpt" loading="lazy" tabindex="0">
-        <img src="assets/photos/header-5.jpg?v=5" alt="Blood-stained ghost hand render" loading="lazy" tabindex="0">
-        <img src="assets/photos/header-6.jpg?v=4" alt="Stylised explorer character" loading="lazy" tabindex="0">
+        <img src="assets/photos/header-2.webp?v=4" alt="Dark fantasy character render" fetchpriority="high" decoding="async" tabindex="0">
+        <img src="assets/photos/header-3.webp?v=4" alt="Stylised furry creature render" decoding="async" tabindex="0">
+        <img src="assets/photos/header-4.webp?v=4" alt="Warrior character sculpt" decoding="async" tabindex="0">
+        <img src="assets/photos/header-5.webp?v=5" alt="Blood-stained ghost hand render" decoding="async" tabindex="0">
+        <img src="assets/photos/header-6.webp?v=4" alt="Stylised explorer character" decoding="async" tabindex="0">
       </div>
 
       <div class="hero-bottom">
@@ -123,7 +122,7 @@
         </div>
       </div>
       <figure class="about-portrait">
-        <img src="assets/photos/founder.jpg" alt="Khairul Ishra" loading="lazy">
+        <img src="assets/photos/founder.webp" alt="Khairul Ishra" loading="lazy">
       </figure>
       </div>
     </section>
@@ -211,34 +210,34 @@
 
     <div class="gallery-strip" aria-hidden="true">
       <div class="gallery-track">
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/01.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/02.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/03.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/04.jpg?v=3" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/05.jpg?v=3" alt="" width="520" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/06.jpg?v=2" alt="" width="292" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/07.jpg?v=3" alt="" width="968" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/08.jpg?v=3" alt="" width="520" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/09.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/10.jpg?v=3" alt="" width="924" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/11.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/12.jpg?v=3" alt="" width="694" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/13.jpg?v=3" alt="" width="924" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/14.jpg?v=3" alt="" width="694" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/01.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/02.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/03.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/04.jpg?v=3" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/05.jpg?v=3" alt="" width="520" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/06.jpg?v=2" alt="" width="292" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/07.jpg?v=3" alt="" width="968" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/08.jpg?v=3" alt="" width="520" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/09.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/10.jpg?v=3" alt="" width="924" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/11.jpg?v=2" alt="" width="416" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/12.jpg?v=3" alt="" width="694" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/13.jpg?v=3" alt="" width="924" height="520"></a>
-        <a href="#work" tabindex="-1"><img src="assets/photos/strip/14.jpg?v=3" alt="" width="694" height="520"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/01.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/02.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/03.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/04.webp?v=3" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/05.webp?v=3" alt="" width="520" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/06.webp?v=2" alt="" width="292" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/07.webp?v=3" alt="" width="968" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/08.webp?v=3" alt="" width="520" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/09.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/10.webp?v=3" alt="" width="924" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/11.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/12.webp?v=3" alt="" width="694" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/13.webp?v=3" alt="" width="924" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/14.webp?v=3" alt="" width="694" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/01.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/02.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/03.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/04.webp?v=3" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/05.webp?v=3" alt="" width="520" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/06.webp?v=2" alt="" width="292" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/07.webp?v=3" alt="" width="968" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/08.webp?v=3" alt="" width="520" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/09.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/10.webp?v=3" alt="" width="924" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/11.webp?v=2" alt="" width="416" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/12.webp?v=3" alt="" width="694" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/13.webp?v=3" alt="" width="924" height="520" loading="lazy" decoding="async"></a>
+        <a href="#work" tabindex="-1"><img src="assets/photos/strip/14.webp?v=3" alt="" width="694" height="520" loading="lazy" decoding="async"></a>
       </div>
     </div>
 
@@ -307,39 +306,39 @@
         <p class="display-sub">Exploring creativity through 3D, animation, visual effects and digital design.</p>
         <div class="work-boxes">
           <a href="characters.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-character.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-character.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">3D Character Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="hard-surface.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-hard-surface.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-hard-surface.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Hard Surface Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="food-modelling.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-food.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-food.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Food Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="game-development.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-game.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-game.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Game Development</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="environment-modelling.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-environment.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-environment.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Environment Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="creature-modelling.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-creature.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-creature.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Creature Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="jewel-modelling.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-jewel.jpg?v=5" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-jewel.webp?v=5" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Jewel Modelling</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="vfx-compositing.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-vfx.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-vfx.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Visual Effects (VFX) &amp; Compositing</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
           <a href="horror-hand.html" class="work-box" data-link>
-            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-horror-hand.jpg?v=4" alt="" loading="lazy" decoding="async"></div>
+            <div class="work-box-media"><img class="wb-img" src="assets/photos/work-horror-hand.webp?v=4" alt="" loading="lazy" decoding="async"></div>
             <div class="work-box-bar"><span class="work-box-title">Additional Models</span><span class="work-box-arrow" aria-hidden="true">&rarr;</span></div>
           </a>
         </div>
@@ -354,7 +353,7 @@
         </div>
         <p class="display-sub">Exploring creativity through 3D, animation, visual effects and digital design.</p>
         <div class="showreel-frame" id="showreelFrame">
-          <video id="showreelVideo" poster="assets/photos/showreel-poster.jpg?v=7" preload="none" playsinline>
+          <video id="showreelVideo" poster="assets/photos/showreel-poster.webp?v=7" preload="none" playsinline>
             <source src="assets/showreel.mp4?v=5" type="video/mp4">
           </video>
           <button type="button" class="showreel-play" id="showreelPlay" aria-label="Play showreel">
@@ -407,7 +406,7 @@
       <div class="container contact-inner">
         <p class="section-label">Contact</p>
         <div class="founder-photo">
-          <img src="assets/photos/founder.jpg" alt="Khairul Ishra">
+          <img src="assets/photos/founder.webp" alt="Khairul Ishra" loading="lazy" decoding="async">
         </div>
         <h2 class="section-title">Get in touch</h2>
         <p class="contact-text">Open to full-time design roles and freelance projects alike. Based in Colombo, Sri Lanka, working with teams and clients everywhere.</p>
@@ -504,6 +503,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=51"></script>
+  <script src="js/main.js?v=52"></script>
 </body>
 </html>

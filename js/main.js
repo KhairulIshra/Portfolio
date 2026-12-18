@@ -565,6 +565,12 @@ const heroFullImages = document.querySelectorAll('.hero-full-image');
 if (heroThumbs.length && heroFullImages.length) {
   const thumbsWrapper = document.querySelector('.hero-thumbs');
   let currentOpenIndex = null;
+  // The big background photos only show on hover/tap, so they load after the page itself is done
+  // (or at once, if a thumbnail is touched before that) instead of competing with the first paint.
+  const loadHeroBgs = () => heroFullImages.forEach((el) => { if (el.dataset.bg) { el.style.backgroundImage = `url('${el.dataset.bg}')`; delete el.dataset.bg; } });
+  if (document.readyState === 'complete') setTimeout(loadHeroBgs, 300);
+  else window.addEventListener('load', () => setTimeout(loadHeroBgs, 300), { once: true });
+  if (thumbsWrapper) ['pointerenter', 'focusin', 'touchstart'].forEach((ev) => thumbsWrapper.addEventListener(ev, loadHeroBgs, { once: true, passive: true }));
 
   function openFull(i) {
     // If a different image is already open (or mid-close), close it first — only one is ever
@@ -758,12 +764,12 @@ function setupServicesScroll() {
   // ones that fly forward, one per service panel, in order.
   const serviceCube = document.getElementById('serviceCube');
   const FACES = [
-    { yaw: 0, pitch: 0, photo: 'assets/photos/cube-1.jpg' },   // 1 Sculpting
-    { yaw: 90, pitch: 0, photo: 'assets/photos/cube-2.jpg' },  // 2 Retopology
-    { yaw: 180, pitch: 0, photo: 'assets/photos/cube-3.jpg' }, // 3 Texturing & Look Development
-    { yaw: 270, pitch: 0, photo: 'assets/photos/cube-4.jpg' }, // 4 Final Look
-    { yaw: 0, pitch: 90, photo: 'assets/photos/cube-5.jpg' },  // top: step 05 textured full body
-    { yaw: 0, pitch: -90, photo: 'assets/photos/cube-6.jpg' }, // bottom: step 06 final full body
+    { yaw: 0, pitch: 0, photo: 'assets/photos/cube-1.webp' },   // 1 Sculpting
+    { yaw: 90, pitch: 0, photo: 'assets/photos/cube-2.webp' },  // 2 Retopology
+    { yaw: 180, pitch: 0, photo: 'assets/photos/cube-3.webp' }, // 3 Texturing & Look Development
+    { yaw: 270, pitch: 0, photo: 'assets/photos/cube-4.webp' }, // 4 Final Look
+    { yaw: 0, pitch: 90, photo: 'assets/photos/cube-5.webp' },  // top: step 05 textured full body
+    { yaw: 0, pitch: -90, photo: 'assets/photos/cube-6.webp' }, // bottom: step 06 final full body
   ];
   const faceEls = FACES.map((face) => {
     const el = document.createElement('div');
@@ -1088,6 +1094,7 @@ const showreelPlay = document.getElementById('showreelPlay');
 if (showreelVideo && showreelPlay) {
   const frame = document.getElementById('showreelFrame');
   showreelPlay.addEventListener('click', () => {
+    const fr = document.getElementById("showreelFrame"); if (fr) { const r = fr.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + r.top - 90 - Math.max(0, (window.innerHeight - 90 - r.height) / 2), behavior: "smooth" }); }
     showreelVideo.play().then(() => {
       frame.classList.add('is-playing');
       showreelVideo.controls = true;
