@@ -19,6 +19,17 @@
 .cmp-scale { display: flex; align-items: center; gap: 14px; margin-top: 18px; font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .cmp-track { flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(to right, var(--red) var(--pos), var(--line) var(--pos)); }
 .cmp-hint { text-align: center; font-size: .75rem; color: var(--muted); margin: 12px 0 0; }
+/* Slider shown as a tile in the photo grid (characters page): just the image, no heading or scale */
+.cmp.cmp-in-grid { margin: 0; }
+.cmp-in-grid .cmp-head, .cmp-in-grid .cmp-scale, .cmp-in-grid .cmp-hint { display: none; }
+.cmp-in-grid .cmp-frame { width: 100%; margin: 0; }
+.cmp-in-grid .cmp-stage { border: 0; border-radius: 0; box-shadow: none; }
+.tile.cmp-in-grid { cursor: default; }
+/* Process video at the top of a character's page */
+.fv { margin: 0 0 56px; }
+.fv .cmp-head .label { margin: 0 0 10px; }
+.fv-frame { margin: 28px auto 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+.fv-frame video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #000; }
 @media (max-width: 560px) {
   .cmp-tag { top: 10px; font-size: .6rem; padding: 5px 8px; }
   .cmp-tag.before { left: 10px; } .cmp-tag.after { right: 10px; }

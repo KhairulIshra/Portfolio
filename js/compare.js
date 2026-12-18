@@ -1,12 +1,13 @@
 /* Before / after (clay vs textured) comparison slider.
    A project gets one by adding to its data:
    "compare": {"before": "clay.jpg", "after": "render.jpg", "w": 1000, "h": 1400, "eyebrow": "3D Character Breakdown"}
-   The page calls setupCompare(project) each time a project gallery opens. */
+   The page calls setupCompare(project) each time a project gallery opens.
+   Pass { el } to draw it into another element (e.g. a tile in the photo grid) instead of #compareWrap. */
 (function () {
   const ARROWS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>';
 
-  function setupCompare(project) {
-    const wrap = document.getElementById('compareWrap');
+  function setupCompare(project, opts) {
+    const wrap = (opts && opts.el) || document.getElementById('compareWrap');
     if (!wrap) return;
     const c = project && project.compare;
     wrap.innerHTML = '';
