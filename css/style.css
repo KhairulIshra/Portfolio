@@ -651,8 +651,9 @@ ul { margin: 0; padding: 0; list-style: none; }
 .work-box-media .confetti-bit { z-index: 1; }
 .work-box-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 .work-box-title { font-size: clamp(1rem, 1.35vw, 1.25rem); font-weight: 600; }
-.work-box-arrow { color: var(--red); font-size: 1.4rem; line-height: 1; transition: transform 0.2s ease; }
-.work-box:hover .work-box-arrow { transform: translateX(4px); }
+/* Solid red circle with a white arrow, so it reads clearly as "open this project". */
+.work-box-arrow { flex-shrink: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--red); color: #fff; font-size: 1.35rem; font-weight: 700; line-height: 1; box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 22%, transparent), 0 6px 18px rgba(0, 0, 0, 0.45); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.work-box:hover .work-box-arrow { transform: translateX(4px) scale(1.08); box-shadow: 0 0 0 6px color-mix(in srgb, var(--red) 30%, transparent), 0 6px 18px rgba(0, 0, 0, 0.45); }
 @media (max-width: 900px) { .work-boxes { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 600px) { .work-boxes { grid-template-columns: 1fr; } }
 
